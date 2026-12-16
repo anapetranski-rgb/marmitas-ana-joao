@@ -9,10 +9,10 @@ export const CORREDORES = [
 export const WEEKEND_THEMES = {
   stardew: {
     id: 'stardew',
-    emoji: '🎮',
-    label: 'Stardew Valley / Geek',
+    emoji: '🎮🍿',
+    label: 'Cultura Pop (Jogos, Filmes, Séries & Animes)',
     description:
-      'Adaptações realistas, econômicas e criativas de pratos famosos de jogos/cultura geek (ex: Omelete de Rancho, Sopa de Abóbora Cremosa, Tortinha no forninho elétrico, Frango do Vale).'
+      'Adaptações realistas, baratas e acessíveis de pratos icônicos de diferentes universos — como Stardew Valley, Harry Potter, Studio Ghibli (ex: A Viagem de Chihiro, O Castelo Animado), The Sims, Overcooked, desenhos/animes ou filmes e séries clássicos. Varie os universos para nunca ficar preso a um único jogo!'
   },
   romantico: {
     id: 'romantico',
@@ -236,7 +236,11 @@ export const SPECIAL_RECIPE_RESPONSE_SCHEMA = {
     temaId: { type: 'STRING', enum: ['stardew', 'romantico', 'comfort'] },
     temaLabel: { type: 'STRING' },
     nome: { type: 'STRING' },
-    inspiracao: { type: 'STRING' },
+    inspiracao: {
+      type: 'STRING',
+      description:
+        'Apenas o nome curto do Jogo, Filme, Série ou Anime que inspirou o prato (ex: "O Castelo Animado (Studio Ghibli)", "Harry Potter", "The Sims", "Stardew Valley")'
+    },
     subtitulo: { type: 'STRING' },
     tempoMinutos: { type: 'INTEGER' },
     equipamento: { type: 'STRING' },
@@ -369,6 +373,7 @@ TEMA ESCOLHIDO (VIBE):
 - temaId: "${theme.id}"
 - temaLabel: "${theme.emoji} ${theme.label}"
 - Direção criativa: ${theme.description}
+${theme.id === 'stardew' ? '- IMPORTANTE (VARIEDADE): Não repita sempre o mesmo universo! Alterne livremente entre Harry Potter, Studio Ghibli (A Viagem de Chihiro, O Castelo Animado, Ponyo), The Sims, Overcooked, Stardew Valley, animes e filmes/séries clássicos.\n' : ''}- Preencha "inspiracao" apenas com o nome direto da obra/universo (ex: "Harry Potter", "O Castelo Animado (Studio Ghibli)", "The Sims", "Noite de Cinema"), sem frases longas.
 
 REGRAS OBRIGATÓRIAS DO CASAL (MESMO SENDO ESPECIAL):
 1. Serve exatamente 2 pessoas (1 porção caprichada para o João e 1 porção menor/controlada para a Ana).

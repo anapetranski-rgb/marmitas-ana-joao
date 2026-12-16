@@ -54,6 +54,32 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+function getEquipmentIcon(equip) {
+  const txt = String(equip || '').toLowerCase();
+  const icons = [];
+  if (txt.includes('fog') || txt.includes('panela') || txt.includes('boca') || txt.includes('frigideira')) {
+    icons.push('🔥');
+  }
+  if (txt.includes('air fryer') || txt.includes('airfryer')) {
+    icons.push('💨');
+  }
+  if (txt.includes('forninho') || txt.includes('forno')) {
+    icons.push('♨️');
+  }
+  if (txt.includes('mixer')) {
+    icons.push('🥣');
+  }
+  return icons.length ? icons.join('') : '🍳';
+}
+
+function getBatchMotivation(pct) {
+  if (pct === 0) return 'Tudo organizado? Bora ligar o fogão! 🔥';
+  if (pct < 35) return 'Ótimo começo! Aproveite os tempos paralelos ⚡';
+  if (pct < 70) return 'Metade do caminho! Louça mínima sob controle 💪';
+  if (pct < 100) return 'Reta final! Já dá pra ir fechando os potes ✨';
+  return 'Semana garantida e cozinha quase limpa! 🎉';
+}
+
 function getCurrentJoaoCount() {
   return state.controls.joaoMode === 'viagem'
     ? state.controls.joaoViagemCount
@@ -392,7 +418,7 @@ function renderSemanaTab() {
     return `
       <article class="card recipe-card ${isAna ? 'is-ana' : 'is-joao'} ${isLocked ? 'is-locked' : ''}">
         <div class="recipe-meta">
-          <span class="pill ${isAna ? 'pill-ana' : 'pill-joao'}">${escapeHtml(recipe.pessoa)} • ${recipe.rendeMarmitas} marmita${recipe.rendeMarmitas > 1 ? 's' : ''}</span>
+          <span class="pill ${isAna ? 'pill-ana' : 'pill-joao'}">${isAna ? '🥗 Ana • Leve' : '🍲 João • Sustância'} • ${recipe.rendeMarmitas} marmita${recipe.rendeMarmitas > 1 ? 's' : ''}</span>
           <span class="pill">⏱️ ${recipe.tempoMinutos} min</span>
           ${recipe.congelaBem ? '<span class="pill pill-teal">❄️ Congela bem</span>' : '<span class="pill">🧊 Geladeira</span>'}
           ${isLocked ? '<span class="pill pill-warn">🔒 Travada</span>' : ''}
@@ -404,7 +430,7 @@ function renderSemanaTab() {
         </div>
 
         <div class="info-box">
-          <strong>🍳 Equipamento:</strong> ${escapeHtml(recipe.equipamento)}<br />
+          <strong>${getEquipmentIcon(recipe.equipamento)} Equipamento:</strong> ${escapeHtml(recipe.equipamento)}<br />
           <strong>♨️ Reaquecer:</strong> ${escapeHtml(recipe.dicaAquecimento)}
         </div>
 
@@ -487,7 +513,7 @@ function renderSemanaTab() {
     const sp = state.specialRecipe;
     const themes = [
       { id: 'surpresa', label: '🎲 Surpresa' },
-      { id: 'stardew', label: '🎮 Stardew / Geek' },
+      { id: 'stardew', label: '🎮🍿 Cultura Pop' },
       { id: 'romantico', label: '🕯️ Romântico' },
       { id: 'comfort', label: '🍔 Comfort Food' }
     ];
@@ -536,13 +562,14 @@ function renderSemanaTab() {
           <div class="special-inner">
             <div class="recipe-meta">
               <span class="pill pill-special">${escapeHtml(sp.temaLabel)}</span>
+              ${sp.inspiracao ? `<span class="pill pill-inspire">✨ Inspirado em: ${escapeHtml(sp.inspiracao)}</span>` : ''}
               <span class="pill">⏱️ ${sp.tempoMinutos} min</span>
-              <span class="pill">🍳 ${escapeHtml(sp.equipamento)}</span>
+              <span class="pill">${getEquipmentIcon(sp.equipamento)} ${escapeHtml(sp.equipamento)}</span>
             </div>
 
             <div>
               <h3 class="recipe-title">${escapeHtml(sp.nome)}</h3>
-              <p class="recipe-subtitle">${escapeHtml(sp.inspiracao)} • ${escapeHtml(sp.subtitulo)}</p>
+              <p class="recipe-subtitle">${escapeHtml(sp.subtitulo)}</p>
             </div>
 
             <div class="info-box">
@@ -701,7 +728,7 @@ function renderSemanaTab() {
     ${renderWeekendSpecial()}
 
     <div class="section-heading">
-      <h2><span style="color: var(--ana);">🍱</span> Marmitas da Ana</h2>
+      <h2><span>🥗</span> Ana • Leve</h2>
       <span class="pill pill-ana">${anaSum} marmita${anaSum === 1 ? '' : 's'}</span>
     </div>
     <div class="recipes-grid">
@@ -709,7 +736,7 @@ function renderSemanaTab() {
     </div>
 
     <div class="section-heading">
-      <h2><span style="color: var(--joao);">🍲</span> Marmitas do João</h2>
+      <h2><span>🍲</span> João • Sustância</h2>
       <span class="pill pill-joao">${joaoSum} marmita${joaoSum === 1 ? '' : 's'}</span>
     </div>
     <div class="recipes-grid">
@@ -789,7 +816,7 @@ function renderComprasTab() {
         <p class="control-hint" style="margin: 4px 0 0;">Todos os itens da semana foram riscados.</p>
       </div>
     `
-        : groups
+        : `<div class="corridors-grid">${groups
             .map(
               ([corridor, list]) => `
         <section class="card corridor-card">
@@ -830,7 +857,7 @@ function renderComprasTab() {
         </section>
       `
             )
-            .join('')
+            .join('')}</div>`
     }
 
     ${
@@ -920,6 +947,9 @@ function renderBatchTab() {
       <div class="progress-track">
         <div class="progress-fill" style="width: ${pct}%;"></div>
       </div>
+      <div class="motivation-banner">
+        <span>${getBatchMotivation(pct)}</span>
+      </div>
     </section>
 
     <section class="card">
@@ -975,7 +1005,7 @@ function renderBatchTab() {
                 <div style="display: flex; flex-direction: column; gap: 6px;">
                   <div class="recipe-meta">
                     <span class="pill pill-joao">${escapeHtml(b.minuto)}</span>
-                    <span class="pill pill-teal">${escapeHtml(b.equipamento)}</span>
+                    <span class="pill pill-teal">${getEquipmentIcon(b.equipamento)} ${escapeHtml(b.equipamento)}</span>
                   </div>
                   <h3 class="recipe-title">${escapeHtml(b.titulo)}</h3>
                 </div>
