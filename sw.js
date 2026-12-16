@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marmitas-ana-joao-v2';
+const CACHE_NAME = 'marmitas-ana-joao-v3';
 const ASSETS = [
   './',
   './index.html',

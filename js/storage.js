@@ -2,8 +2,26 @@ import { DEFAULT_MENU, DEFAULT_SPECIAL_BY_THEME } from './defaultMenu.js';
 
 const KEYS = {
   STATE: 'marmitas_app_state_v1',
-  API: 'marmitas_app_api_v1'
+  API: 'marmitas_app_api_v1',
+  THEME: 'marmitas_app_theme_v1'
 };
+
+export function loadTheme() {
+  try {
+    const saved = localStorage.getItem(KEYS.THEME);
+    return saved === 'militar' ? 'militar' : 'claro';
+  } catch {
+    return 'claro';
+  }
+}
+
+export function saveTheme(theme) {
+  try {
+    localStorage.setItem(KEYS.THEME, theme === 'militar' ? 'militar' : 'claro');
+  } catch {
+    // ignora
+  }
+}
 
 export function createInitialState() {
   return {

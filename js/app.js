@@ -8,6 +8,8 @@ import {
   saveAppState,
   loadApiConfig,
   saveApiConfig,
+  loadTheme,
+  saveTheme,
   buildExportPayload,
   parseImportPayload
 } from './storage.js';
@@ -25,6 +27,7 @@ import {
 
 let state = loadAppState();
 let apiConfig = loadApiConfig();
+let currentTheme = loadTheme();
 
 // Estado efêmero de UI
 const ui = {
@@ -203,6 +206,27 @@ function updateShoppingBadge() {
   }
 }
 
+function applyTheme(theme) {
+  currentTheme = theme === 'militar' ? 'militar' : 'claro';
+  saveTheme(currentTheme);
+
+  if (currentTheme === 'militar') {
+    document.documentElement.setAttribute('data-theme', 'militar');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', currentTheme === 'militar' ? '#1E241C' : '#FAF7F2');
+  }
+
+  updateHeaderBadges();
+  if (state.activeTab === 'config') {
+    renderActiveTab();
+  }
+}
+
 function updateHeaderBadges() {
   const container = document.getElementById('header-badges');
   if (!container) return;
@@ -220,6 +244,10 @@ function updateHeaderBadges() {
       '<button type="button" class="pill" data-action="go-config" title="Configurar Gemini API Key">🔑 Sem API Key</button>'
     );
   }
+
+  parts.push(
+    `<button type="button" class="pill theme-toggle-pill ${currentTheme === 'militar' ? 'is-militar' : ''}" data-action="toggle-theme" title="Alternar tema: Claro (Ana) / Escuro Verde Militar (João)">${currentTheme === 'militar' ? '🌿 João' : '☀️ Ana'}</button>`
+  );
 
   container.innerHTML = parts.join('');
 }
@@ -1101,11 +1129,48 @@ function renderConfigTab() {
 
       ${
         ui.apiTestStatus
-          ? `<div class="info-box" style="border-color: ${ui.apiTestStatus.ok ? 'var(--ana-border)' : 'rgba(229,115,115,0.45)'}; color: ${ui.apiTestStatus.ok ? 'var(--ana)' : '#ffb4b4'};">
+          ? `<div class="info-box" style="border-color: ${ui.apiTestStatus.ok ? 'var(--ana-border)' : 'var(--danger-border)'}; color: ${ui.apiTestStatus.ok ? 'var(--ana)' : 'var(--danger)'};">
               ${ui.apiTestStatus.ok ? '✅ ' : '⚠️ '}${escapeHtml(ui.apiTestStatus.message)}
             </div>`
           : ''
       }
+    </section>
+
+    <section class="card" style="display: flex; flex-direction: column; gap: 12px;">
+      <div>
+        <h2 style="margin: 0 0 4px; font-size: 1.05rem;">🎨 Tema do Aplicativo</h2>
+        <p class="control-hint" style="margin: 0;">
+          Escolha o visual que preferir neste aparelho (salvo localmente no navegador).
+        </p>
+      </div>
+
+      <div class="theme-selector">
+        <button
+          type="button"
+          class="theme-choice-btn ${currentTheme === 'claro' ? 'active' : ''}"
+          data-action="set-theme"
+          data-theme="claro"
+        >
+          <span style="font-size: 1.3rem;">☀️</span>
+          <div>
+            <div style="font-weight: 700; font-size: 0.92rem;">Tema Claro (Ana)</div>
+            <div class="control-hint">Creme suave e acolhedor</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="theme-choice-btn ${currentTheme === 'militar' ? 'active' : ''}"
+          data-action="set-theme"
+          data-theme="militar"
+        >
+          <span style="font-size: 1.3rem;">🌿</span>
+          <div>
+            <div style="font-weight: 700; font-size: 0.92rem;">Verde Militar (João)</div>
+            <div class="control-hint">Oliva escuro e texto creme</div>
+          </div>
+        </button>
+      </div>
     </section>
 
     <section class="card" style="display: flex; flex-direction: column; gap: 12px;">
@@ -1171,6 +1236,16 @@ function setupEvents() {
 
     if (action === 'go-config') {
       switchTab('config');
+      return;
+    }
+
+    if (action === 'toggle-theme') {
+      applyTheme(currentTheme === 'militar' ? 'claro' : 'militar');
+      return;
+    }
+
+    if (action === 'set-theme') {
+      applyTheme(target.dataset.theme);
       return;
     }
 
@@ -1456,6 +1531,7 @@ function registerServiceWorker() {
 }
 
 function init() {
+  applyTheme(currentTheme);
   setupEvents();
   registerServiceWorker();
   switchTab(state.activeTab || 'semana');

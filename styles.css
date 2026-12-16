@@ -1245,3 +1245,196 @@ button {
   font-size: 0.86rem;
   background: var(--bg-elevated);
 }
+
+/* Botão discreto de alternância de tema */
+.theme-toggle-pill {
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.theme-toggle-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--terracotta-border);
+}
+
+.theme-toggle-pill.is-militar {
+  background: var(--ana-bg);
+  color: var(--ana);
+  border-color: var(--ana-border);
+}
+
+.theme-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 520px) {
+  .theme-selector {
+    grid-template-columns: 1fr;
+  }
+}
+
+.theme-choice-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-elevated);
+  text-align: left;
+  transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.theme-choice-btn:hover {
+  transform: translateY(-1px);
+}
+
+.theme-choice-btn.active {
+  border-color: var(--terracotta);
+  background: var(--terracotta-bg);
+  box-shadow: 0 4px 12px rgba(224, 122, 95, 0.15);
+}
+
+/* ===================================================
+   TEMA ESCURO (JOÃO — VERDE MILITAR)
+   =================================================== */
+:root[data-theme='militar'] {
+  --bg: #1e241c;
+  --bg-elevated: #242c21;
+  --bg-card: #2b3528;
+  --bg-card-hover: #323e2e;
+  --bg-input: #20271e;
+  --border: #3c4a38;
+  --border-soft: #333f2f;
+
+  --text: #f2efe9;
+  --text-soft: #d5d0c5;
+  --text-muted: #9aa291;
+
+  --terracotta: #e68c6e;
+  --terracotta-deep: #f0a489;
+  --terracotta-bg: rgba(230, 140, 110, 0.16);
+  --terracotta-border: rgba(230, 140, 110, 0.42);
+
+  --ana: #7dd3a2;
+  --ana-bg: rgba(125, 211, 162, 0.15);
+  --ana-border: rgba(125, 211, 162, 0.38);
+
+  --joao: #e8b35d;
+  --joao-bg: rgba(232, 179, 93, 0.16);
+  --joao-border: rgba(232, 179, 93, 0.4);
+
+  --info: #78b8de;
+  --info-bg: rgba(120, 184, 222, 0.15);
+  --info-border: rgba(120, 184, 222, 0.36);
+
+  --special: #cba6f7;
+  --special-deep: #dcbffd;
+  --special-bg: rgba(203, 166, 247, 0.16);
+  --special-border: rgba(203, 166, 247, 0.38);
+
+  --warn: #efc26b;
+  --warn-bg: rgba(239, 194, 107, 0.16);
+  --warn-border: rgba(239, 194, 107, 0.38);
+
+  --danger: #f08a8a;
+  --danger-bg: rgba(240, 138, 138, 0.15);
+  --danger-border: rgba(240, 138, 138, 0.38);
+
+  --shadow: 0 8px 24px rgba(12, 16, 11, 0.32);
+  --shadow-hover: 0 12px 30px rgba(12, 16, 11, 0.44);
+}
+
+:root[data-theme='militar'] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 14% 10%, rgba(125, 211, 162, 0.08), transparent 36%),
+    radial-gradient(circle at 86% 16%, rgba(232, 179, 93, 0.08), transparent 38%);
+}
+
+:root[data-theme='militar'] .top-bar {
+  background: rgba(30, 36, 28, 0.9);
+}
+
+:root[data-theme='militar'] .bottom-nav {
+  background: rgba(36, 44, 33, 0.94);
+  box-shadow: 0 12px 32px rgba(10, 14, 9, 0.48);
+}
+
+:root[data-theme='militar'] .btn-ghost:hover:not(:disabled) {
+  background: var(--bg-card-hover);
+  border-color: #4c5d47;
+}
+
+:root[data-theme='militar'] .waste-card {
+  background: linear-gradient(135deg, rgba(125, 211, 162, 0.1) 0%, var(--bg-card) 75%);
+}
+
+:root[data-theme='militar'] .special-card {
+  border-color: rgba(232, 179, 93, 0.48);
+  background:
+    radial-gradient(circle at top right, rgba(232, 179, 93, 0.14), transparent 54%),
+    radial-gradient(circle at bottom left, rgba(203, 166, 247, 0.12), transparent 54%),
+    var(--bg-card);
+}
+
+:root[data-theme='militar'] .special-inner {
+  background: #232b20;
+}
+
+:root[data-theme='militar'] .pill-inspire {
+  background: rgba(232, 179, 93, 0.16);
+  color: #f3c87b;
+  border-color: rgba(232, 179, 93, 0.4);
+}
+
+:root[data-theme='militar'] .switch-slider {
+  background: #475642;
+}
+
+:root[data-theme='militar'] .big-checkbox {
+  background: var(--bg-input);
+  border-color: #566850;
+}
+
+:root[data-theme='militar'] .check-row.is-checked {
+  background: rgba(125, 211, 162, 0.1);
+}
+
+:root[data-theme='militar'] .timeline-block.is-done {
+  background: #253024;
+}
+
+:root[data-theme='militar'] .orch-main {
+  background: rgba(232, 179, 93, 0.11);
+  border-color: rgba(232, 179, 93, 0.28);
+}
+
+:root[data-theme='militar'] .orch-parallel {
+  background: rgba(120, 184, 222, 0.11);
+  border-color: rgba(120, 184, 222, 0.28);
+}
+
+:root[data-theme='militar'] .orch-dishes {
+  background: rgba(125, 211, 162, 0.11);
+  border-color: rgba(125, 211, 162, 0.28);
+}
+
+:root[data-theme='militar'] .toast {
+  background: #2b3528;
+  color: var(--text);
+  box-shadow: 0 12px 28px rgba(10, 14, 9, 0.48);
+}
+
+:root[data-theme='militar'] .toast-success {
+  background: #243629;
+  color: var(--ana);
+}
+
+:root[data-theme='militar'] .theme-choice-btn.active {
+  border-color: var(--joao);
+  background: var(--joao-bg);
+  box-shadow: 0 4px 12px rgba(232, 179, 93, 0.16);
+}
