@@ -148,16 +148,22 @@ export async function generateWeeklyMenu({
     throw new Error('Estrutura de cardápio incompleta retornada pela IA.');
   }
 
-  // Garante IDs únicos e consistentes
+  // Garante que nenhuma receita seja incluída para quem estiver com 0 marmitas, e gera IDs únicos
   const seen = new Set();
-  result.receitas = result.receitas.map((r, idx) => {
-    let id = r.id || `${r.pessoa === 'Ana' ? 'ana' : 'joao'}-${idx + 1}`;
-    while (seen.has(id)) {
-      id = `${id}-${idx + 1}`;
-    }
-    seen.add(id);
-    return { ...r, id };
-  });
+  result.receitas = result.receitas
+    .filter((r) => {
+      if (r.pessoa === 'Ana' && Number(anaCount) <= 0) return false;
+      if (r.pessoa === 'João' && Number(joaoCount) <= 0) return false;
+      return true;
+    })
+    .map((r, idx) => {
+      let id = r.id || `${r.pessoa === 'Ana' ? 'ana' : 'joao'}-${idx + 1}`;
+      while (seen.has(id)) {
+        id = `${id}-${idx + 1}`;
+      }
+      seen.add(id);
+      return { ...r, id };
+    });
 
   return result;
 }

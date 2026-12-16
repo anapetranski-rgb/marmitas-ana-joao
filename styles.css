@@ -340,11 +340,30 @@ button {
   transform: scale(0.92);
 }
 
-.stepper-value {
-  min-width: 34px;
+.stepper-value,
+.stepper-input {
+  width: 44px;
+  min-width: 38px;
   text-align: center;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  outline: none;
+  padding: 4px 2px;
+  -moz-appearance: textfield;
+}
+
+.stepper-input::-webkit-inner-spin-button,
+.stepper-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.stepper-input:focus {
+  background: var(--bg-elevated);
+  border-radius: 7px;
 }
 
 .segmented {

@@ -332,29 +332,44 @@ export function buildWeeklyMenuPrompt({
   lockedRecipes = [],
   previousNames = []
 }) {
+  const anaZero = Number(anaCount) <= 0;
+  const joaoZero = Number(joaoCount) <= 0;
+
   const modeLabel =
     joaoMode === 'viagem'
-      ? `Viagem de Trabalho (~15 dias no Norte do Paraná) — TODAS as ${joaoCount} marmitas do João DEVEM ser 100% congeláveis, práticas para descongelar direto no micro-ondas, sem nenhum ingrediente que ague (zero alface, zero batata em pedaços).`
-      : `Em casa — ${joaoCount} marmitas para a semana (também vão ao freezer/geladeira; evitar ingredientes que aguam).`;
+      ? `Viagem de Trabalho — TODAS as ${joaoCount} marmita(s) do João DEVEM ser 100% congeláveis, práticas para descongelar direto no micro-ondas, sem nenhum ingrediente que ague (zero alface, zero batata em pedaços).`
+      : `Em casa — ${joaoCount} marmita(s) (também vão ao freezer/geladeira; evitar ingredientes que aguam).`;
 
-  const lockedAna = lockedRecipes.filter((r) => r.pessoa === 'Ana');
-  const lockedJoao = lockedRecipes.filter((r) => r.pessoa === 'João');
+  const lockedAna = anaZero ? [] : lockedRecipes.filter((r) => r.pessoa === 'Ana');
+  const lockedJoao = joaoZero ? [] : lockedRecipes.filter((r) => r.pessoa === 'João');
   const lockedAnaTotal = lockedAna.reduce((sum, r) => sum + (Number(r.rendeMarmitas) || 0), 0);
   const lockedJoaoTotal = lockedJoao.reduce((sum, r) => sum + (Number(r.rendeMarmitas) || 0), 0);
 
   const remainingAna = Math.max(0, anaCount - lockedAnaTotal);
   const remainingJoao = Math.max(0, joaoCount - lockedJoaoTotal);
 
-  let prompt = `Gere um cardápio semanal inédito, econômico e prático para Ana e João com os seguintes parâmetros exatos:
+  const anaBlock = anaZero
+    ? `1. MARMITAS DA ANA: 0 marmitas (DESATIVADA NESTA GERAÇÃO).
+   - NÃO gere NENHUMA receita para a Ana no array "receitas".
+   - NÃO inclua ingredientes extras da Ana na lista nem etapas exclusivas da Ana no Batch Cooking.`
+    : `1. MARMITAS DA ANA:
+   - Total desejado: ${anaCount} marmita(s) para levar ao trabalho.
+   - ${lockedAna.length ? `Já existem ${lockedAna.length} receita(s) TRAVADA(S) somando ${lockedAnaTotal} marmita(s). Gere novas receitas para completar exatamente as ${remainingAna} marmita(s) restante(s) da Ana (e inclua também as receitas travadas intactas no array final "receitas").` : `Sugira ${anaCount <= 3 ? '1 ou 2 receitas' : '2 ou mais receitas variadas'} somando EXATAMENTE ${anaCount} marmita(s) para a Ana.`}`;
 
-1. MARMITAS DA ANA:
-   - Total desejado: ${anaCount} marmitas para levar ao trabalho.
-   - ${lockedAna.length ? `Já existem ${lockedAna.length} receita(s) TRAVADA(S) somando ${lockedAnaTotal} marmita(s). Gere novas receitas para completar exatamente as ${remainingAna} marmita(s) restante(s) da Ana (e inclua também as receitas travadas intactas no array final "receitas").` : `Sugira 2 receitas variadas (ex: 3 marmitas de uma + 2 de outra, ou divisão equivalente) somando EXATAMENTE ${anaCount} marmitas para a Ana.`}
-
-2. MARMITAS DO JOÃO:
+  const joaoBlock = joaoZero
+    ? `2. MARMITAS DO JOÃO: 0 marmitas (DESATIVADA NESTA GERAÇÃO).
+   - NÃO gere NENHUMA receita para o João no array "receitas".
+   - NÃO inclua arroz/feijão nem ingredientes exclusivos do João na lista nem etapas do João no Batch Cooking.`
+    : `2. MARMITAS DO JOÃO:
    - Modo: ${modeLabel}
-   - Total desejado: ${joaoCount} marmitas.
-   - ${lockedJoao.length ? `Já existem ${lockedJoao.length} receita(s) TRAVADA(S) somando ${lockedJoaoTotal} marmita(s). Gere novas receitas para completar exatamente as ${remainingJoao} marmita(s) restante(s) do João (e inclua também as receitas travadas intactas no array final "receitas").` : `Sugira ${joaoCount >= 10 ? '2 ou 3 receitas em lotes grandes (ex: 5+5 ou 5+5+5)' : '2 receitas'} somando EXATAMENTE ${joaoCount} marmitas para o João, TODAS bem molhadas/cremosas/com caldo e acompanhadas de arroz e feijão (preto ou branco) na própria receita ou como base integrada.`}
+   - Total desejado: ${joaoCount} marmita(s).
+   - ${lockedJoao.length ? `Já existem ${lockedJoao.length} receita(s) TRAVADA(S) somando ${lockedJoaoTotal} marmita(s). Gere novas receitas para completar exatamente as ${remainingJoao} marmita(s) restante(s) do João (e inclua também as receitas travadas intactas no array final "receitas").` : `Sugira ${joaoCount <= 3 ? '1 receita' : joaoCount >= 10 ? '2 ou 3 receitas em lotes grandes' : '2 receitas'} somando EXATAMENTE ${joaoCount} marmita(s) para o João, TODAS bem molhadas/cremosas/com caldo e acompanhadas de arroz e feijão (preto ou branco) na própria receita ou como base integrada.`}`;
+
+  let prompt = `Gere um cardápio inédito, econômico e prático seguindo EXATAMENTE as quantidades solicitadas:
+
+${anaBlock}
+
+${joaoBlock}
 `;
 
   if (pantryText && pantryText.trim()) {

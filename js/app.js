@@ -198,8 +198,21 @@ function switchTab(tab) {
 }
 
 function getShoppingItems() {
+  const anaCount = Number(state.controls.anaCount) || 0;
+  const joaoCount = Number(getCurrentJoaoCount()) || 0;
+  const filteredMenu = state.menu
+    ? {
+        ...state.menu,
+        receitas: (state.menu.receitas || []).filter((r) => {
+          if (r.pessoa === 'Ana' && anaCount <= 0) return false;
+          if (r.pessoa === 'João' && joaoCount <= 0) return false;
+          return true;
+        })
+      }
+    : state.menu;
+
   return buildShoppingList({
-    menu: state.menu,
+    menu: filteredMenu,
     specialRecipe: state.specialRecipe,
     includeSpecial: state.includeSpecialInShopping,
     joaoMode: state.controls.joaoMode,
@@ -276,12 +289,21 @@ async function handleGenerateWeek() {
     return;
   }
 
-  const anaCount = state.controls.anaCount;
+  const anaCount = Math.max(0, Math.min(30, Number(state.controls.anaCount) || 0));
   const joaoMode = state.controls.joaoMode;
-  const joaoCount = getCurrentJoaoCount();
-  const lockedRecipes = (state.menu?.receitas || []).filter((r) =>
-    state.lockedIds.includes(r.id)
-  );
+  const joaoCount = Math.max(0, Math.min(30, Number(getCurrentJoaoCount()) || 0));
+
+  if (anaCount === 0 && joaoCount === 0) {
+    showToast('Defina pelo menos 1 marmita para a Ana ou para o João antes de gerar.', 'error');
+    return;
+  }
+
+  const lockedRecipes = (state.menu?.receitas || []).filter((r) => {
+    if (!state.lockedIds.includes(r.id)) return false;
+    if (r.pessoa === 'Ana' && anaCount === 0) return false;
+    if (r.pessoa === 'João' && joaoCount === 0) return false;
+    return true;
+  });
 
   const lockedAnaTotal = lockedRecipes
     .filter((r) => r.pessoa === 'Ana')
@@ -792,11 +814,21 @@ function renderSemanaTab() {
             <div class="control-row">
               <div>
                 <div class="control-label" style="color: var(--ana);">Marmitas da Ana</div>
-                <div class="control-hint">Leves • baixo carbo • trabalho</div>
+                <div class="control-hint">${anaCount === 0 ? '0 marmitas (sem receitas da Ana)' : 'Leves • baixo carbo • trabalho'}</div>
               </div>
               <div class="stepper">
                 <button type="button" data-action="ana-dec" aria-label="Diminuir marmitas da Ana">−</button>
-                <span class="stepper-value">${anaCount}</span>
+                <input
+                  id="ana-count-input"
+                  type="number"
+                  min="0"
+                  max="30"
+                  step="1"
+                  inputmode="numeric"
+                  class="stepper-input"
+                  value="${anaCount}"
+                  aria-label="Quantidade de marmitas da Ana"
+                />
                 <button type="button" data-action="ana-inc" aria-label="Aumentar marmitas da Ana">+</button>
               </div>
             </div>
@@ -806,11 +838,27 @@ function renderSemanaTab() {
             <div class="control-row">
               <div>
                 <div class="control-label" style="color: var(--joao);">Modo do João</div>
-                <div class="control-hint">${joaoMode === 'viagem' ? 'Viagem (~15 dias) • 100% freezer' : 'Em casa • semanal molhadinha'}</div>
+                <div class="control-hint">${
+                  joaoCount === 0
+                    ? '0 marmitas (sem receitas do João)'
+                    : joaoMode === 'viagem'
+                    ? `${joaoCount} marmita${joaoCount === 1 ? '' : 's'} • 100% freezer`
+                    : `${joaoCount} marmita${joaoCount === 1 ? '' : 's'} • semanal molhadinha`
+                }</div>
               </div>
               <div class="stepper">
                 <button type="button" data-action="joao-dec" aria-label="Diminuir marmitas do João">−</button>
-                <span class="stepper-value">${joaoCount}</span>
+                <input
+                  id="joao-count-input"
+                  type="number"
+                  min="0"
+                  max="30"
+                  step="1"
+                  inputmode="numeric"
+                  class="stepper-input"
+                  value="${joaoCount}"
+                  aria-label="Quantidade de marmitas do João"
+                />
                 <button type="button" data-action="joao-inc" aria-label="Aumentar marmitas do João">+</button>
               </div>
             </div>
@@ -819,7 +867,7 @@ function renderSemanaTab() {
                 🏠 Em casa
               </button>
               <button type="button" class="${joaoMode === 'viagem' ? 'active' : ''}" data-action="joao-mode" data-mode="viagem">
-                🚆 Viagem (~15d)
+                🚆 Viagem (freezer)
               </button>
             </div>
           </div>
@@ -888,21 +936,37 @@ function renderSemanaTab() {
 
     ${renderWeekendSpecial()}
 
-    <div class="section-heading">
-      <h2><span>🥗</span> Ana • Leve</h2>
-      <span class="pill pill-ana">${anaSum} marmita${anaSum === 1 ? '' : 's'}</span>
-    </div>
-    <div class="recipes-grid">
-      ${anaRecipes.map(renderRecipeCard).join('')}
-    </div>
+    ${
+      anaCount > 0 && anaRecipes.length > 0
+        ? `
+      <div class="section-heading">
+        <h2><span>🥗</span> Ana • Leve</h2>
+        <span class="pill pill-ana">${anaSum} marmita${anaSum === 1 ? '' : 's'}</span>
+      </div>
+      <div class="recipes-grid">
+        ${anaRecipes.map(renderRecipeCard).join('')}
+      </div>
+    `
+        : anaCount === 0
+        ? '<div class="muted-box">🥗 Ana definida com <strong>0 marmitas</strong> (sem receitas nem compras para ela).</div>'
+        : ''
+    }
 
-    <div class="section-heading">
-      <h2><span>🍲</span> João • Sustância</h2>
-      <span class="pill pill-joao">${joaoSum} marmita${joaoSum === 1 ? '' : 's'}</span>
-    </div>
-    <div class="recipes-grid">
-      ${joaoRecipes.map(renderRecipeCard).join('')}
-    </div>
+    ${
+      joaoCount > 0 && joaoRecipes.length > 0
+        ? `
+      <div class="section-heading">
+        <h2><span>🍲</span> João • Sustância</h2>
+        <span class="pill pill-joao">${joaoSum} marmita${joaoSum === 1 ? '' : 's'}</span>
+      </div>
+      <div class="recipes-grid">
+        ${joaoRecipes.map(renderRecipeCard).join('')}
+      </div>
+    `
+        : joaoCount === 0
+        ? '<div class="muted-box">🍲 João definido com <strong>0 marmitas</strong> (sem receitas nem compras para ele).</div>'
+        : ''
+    }
   `;
 }
 
@@ -1612,10 +1676,10 @@ function setupEvents() {
 
     // Controles da Semana
     if (action === 'ana-dec') {
-      state.controls.anaCount = Math.max(1, state.controls.anaCount - 1);
+      state.controls.anaCount = Math.max(0, (Number(state.controls.anaCount) || 0) - 1);
       commitState();
     } else if (action === 'ana-inc') {
-      state.controls.anaCount = Math.min(10, state.controls.anaCount + 1);
+      state.controls.anaCount = Math.min(30, (Number(state.controls.anaCount) || 0) + 1);
       commitState();
     } else if (action === 'joao-mode') {
       const mode = target.dataset.mode;
@@ -1625,16 +1689,16 @@ function setupEvents() {
       }
     } else if (action === 'joao-dec') {
       if (state.controls.joaoMode === 'viagem') {
-        state.controls.joaoViagemCount = Math.max(10, state.controls.joaoViagemCount - 1);
+        state.controls.joaoViagemCount = Math.max(0, (Number(state.controls.joaoViagemCount) || 0) - 1);
       } else {
-        state.controls.joaoCasaCount = Math.max(1, state.controls.joaoCasaCount - 1);
+        state.controls.joaoCasaCount = Math.max(0, (Number(state.controls.joaoCasaCount) || 0) - 1);
       }
       commitState();
     } else if (action === 'joao-inc') {
       if (state.controls.joaoMode === 'viagem') {
-        state.controls.joaoViagemCount = Math.min(15, state.controls.joaoViagemCount + 1);
+        state.controls.joaoViagemCount = Math.min(30, (Number(state.controls.joaoViagemCount) || 0) + 1);
       } else {
-        state.controls.joaoCasaCount = Math.min(10, state.controls.joaoCasaCount + 1);
+        state.controls.joaoCasaCount = Math.min(30, (Number(state.controls.joaoCasaCount) || 0) + 1);
       }
       commitState();
     } else if (action === 'generate-week') {
@@ -1839,7 +1903,21 @@ function setupEvents() {
   // Inputs e checkboxes em tempo real
   document.addEventListener('input', (ev) => {
     const el = ev.target;
-    if (el.id === 'pantry-input') {
+    if (el.id === 'ana-count-input') {
+      const val = el.value === '' ? 0 : Math.max(0, Math.min(30, Math.floor(Number(el.value) || 0)));
+      state.controls.anaCount = val;
+      saveAppState(state);
+      updateShoppingBadge();
+    } else if (el.id === 'joao-count-input') {
+      const val = el.value === '' ? 0 : Math.max(0, Math.min(30, Math.floor(Number(el.value) || 0)));
+      if (state.controls.joaoMode === 'viagem') {
+        state.controls.joaoViagemCount = val;
+      } else {
+        state.controls.joaoCasaCount = val;
+      }
+      saveAppState(state);
+      updateShoppingBadge();
+    } else if (el.id === 'pantry-input') {
       state.controls.pantryText = el.value;
       saveAppState(state);
     } else if (el.id === 'budget-input') {
@@ -1870,6 +1948,10 @@ function setupEvents() {
 
   document.addEventListener('change', async (ev) => {
     const target = ev.target;
+    if (target.id === 'ana-count-input' || target.id === 'joao-count-input') {
+      commitState();
+      return;
+    }
     if (target.id === 'fuel-price-input' || target.dataset.marketField === 'distanciaIdaVoltaKm') {
       state.marketConfig.recommendation = null;
       commitState();
