@@ -832,6 +832,10 @@ function renderSemanaTab() {
                 <button type="button" data-action="ana-inc" aria-label="Aumentar marmitas da Ana">+</button>
               </div>
             </div>
+            <div class="quick-chips-row">
+              <button type="button" class="quick-chip-btn ${anaCount === 0 ? 'is-active' : ''}" data-action="ana-zero">Zerar</button>
+              <button type="button" class="quick-chip-btn ${anaCount > 0 && joaoCount === 0 ? 'is-active' : ''}" data-action="only-ana">🥗 Só Ana</button>
+            </div>
           </div>
 
           <div class="control-box">
@@ -869,6 +873,10 @@ function renderSemanaTab() {
               <button type="button" class="${joaoMode === 'viagem' ? 'active' : ''}" data-action="joao-mode" data-mode="viagem">
                 🚆 Viagem (freezer)
               </button>
+            </div>
+            <div class="quick-chips-row">
+              <button type="button" class="quick-chip-btn ${joaoCount === 0 ? 'is-active-joao' : ''}" data-action="joao-zero">Zerar</button>
+              <button type="button" class="quick-chip-btn ${joaoCount > 0 && anaCount === 0 ? 'is-active-joao' : ''}" data-action="only-joao">🍲 Só João</button>
             </div>
           </div>
         </div>
@@ -1681,6 +1689,19 @@ function setupEvents() {
     } else if (action === 'ana-inc') {
       state.controls.anaCount = Math.min(30, (Number(state.controls.anaCount) || 0) + 1);
       commitState();
+    } else if (action === 'ana-zero') {
+      state.controls.anaCount = 0;
+      commitState();
+    } else if (action === 'only-ana') {
+      if ((Number(state.controls.anaCount) || 0) === 0) {
+        state.controls.anaCount = 5;
+      }
+      if (state.controls.joaoMode === 'viagem') {
+        state.controls.joaoViagemCount = 0;
+      } else {
+        state.controls.joaoCasaCount = 0;
+      }
+      commitState();
     } else if (action === 'joao-mode') {
       const mode = target.dataset.mode;
       if (mode === 'casa' || mode === 'viagem') {
@@ -1699,6 +1720,23 @@ function setupEvents() {
         state.controls.joaoViagemCount = Math.min(30, (Number(state.controls.joaoViagemCount) || 0) + 1);
       } else {
         state.controls.joaoCasaCount = Math.min(30, (Number(state.controls.joaoCasaCount) || 0) + 1);
+      }
+      commitState();
+    } else if (action === 'joao-zero') {
+      if (state.controls.joaoMode === 'viagem') {
+        state.controls.joaoViagemCount = 0;
+      } else {
+        state.controls.joaoCasaCount = 0;
+      }
+      commitState();
+    } else if (action === 'only-joao') {
+      state.controls.anaCount = 0;
+      if ((Number(getCurrentJoaoCount()) || 0) === 0) {
+        if (state.controls.joaoMode === 'viagem') {
+          state.controls.joaoViagemCount = 5;
+        } else {
+          state.controls.joaoCasaCount = 5;
+        }
       }
       commitState();
     } else if (action === 'generate-week') {
