@@ -1,0 +1,144 @@
+import { DEFAULT_MENU, DEFAULT_SPECIAL_BY_THEME } from './defaultMenu.js';
+
+const KEYS = {
+  STATE: 'marmitas_app_state_v1',
+  API: 'marmitas_app_api_v1'
+};
+
+export function createInitialState() {
+  return {
+    menu: structuredClone(DEFAULT_MENU),
+    isExampleMenu: true,
+    specialRecipe: structuredClone(DEFAULT_SPECIAL_BY_THEME.stardew),
+    isExampleSpecial: true,
+    specialTheme: 'stardew',
+    includeSpecialInShopping: false,
+    controls: {
+      anaCount: 5,
+      joaoMode: 'casa', // 'casa' | 'viagem'
+      joaoCasaCount: 5,
+      joaoViagemCount: 15,
+      pantryText: ''
+    },
+    lockedIds: [],
+    shoppingChecked: {},
+    customShoppingItems: [],
+    batchChecked: {
+      mise: {},
+      blocks: {}
+    },
+    activeTab: 'semana',
+    lastUpdatedAt: new Date().toISOString()
+  };
+}
+
+export function loadAppState() {
+  const base = createInitialState();
+  try {
+    const raw = localStorage.getItem(KEYS.STATE);
+    if (!raw) {
+      saveAppState(base);
+      return base;
+    }
+    const parsed = JSON.parse(raw);
+    return {
+      ...base,
+      ...parsed,
+      controls: { ...base.controls, ...(parsed.controls || {}) },
+      batchChecked: {
+        mise: parsed?.batchChecked?.mise || {},
+        blocks: parsed?.batchChecked?.blocks || {}
+      },
+      lockedIds: Array.isArray(parsed.lockedIds) ? parsed.lockedIds : [],
+      shoppingChecked: parsed.shoppingChecked || {},
+      customShoppingItems: Array.isArray(parsed.customShoppingItems)
+        ? parsed.customShoppingItems
+        : []
+    };
+  } catch {
+    saveAppState(base);
+    return base;
+  }
+}
+
+export function saveAppState(state) {
+  try {
+    localStorage.setItem(KEYS.STATE, JSON.stringify(state));
+  } catch (err) {
+    console.warn('Não foi possível salvar estado no localStorage:', err);
+  }
+}
+
+export function loadApiConfig() {
+  try {
+    const raw = localStorage.getItem(KEYS.API);
+    if (!raw) {
+      return { apiKey: '', model: 'gemini-2.5-flash' };
+    }
+    const parsed = JSON.parse(raw);
+    return {
+      apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
+      model: typeof parsed.model === 'string' && parsed.model ? parsed.model : 'gemini-2.5-flash'
+    };
+  } catch {
+    return { apiKey: '', model: 'gemini-2.5-flash' };
+  }
+}
+
+export function saveApiConfig(config) {
+  try {
+    localStorage.setItem(
+      KEYS.API,
+      JSON.stringify({
+        apiKey: (config.apiKey || '').trim(),
+        model: config.model || 'gemini-2.5-flash'
+      })
+    );
+  } catch (err) {
+    console.warn('Não foi possível salvar API config:', err);
+  }
+}
+
+export function buildExportPayload(state) {
+  return {
+    app: 'Marmitas Ana & João',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data: {
+      menu: state.menu,
+      isExampleMenu: state.isExampleMenu,
+      specialRecipe: state.specialRecipe,
+      isExampleSpecial: state.isExampleSpecial,
+      specialTheme: state.specialTheme,
+      includeSpecialInShopping: state.includeSpecialInShopping,
+      controls: state.controls,
+      lockedIds: state.lockedIds,
+      shoppingChecked: state.shoppingChecked,
+      customShoppingItems: state.customShoppingItems,
+      batchChecked: state.batchChecked
+    }
+  };
+}
+
+export function parseImportPayload(jsonText) {
+  const parsed = JSON.parse(jsonText);
+  const payload = parsed?.data ? parsed.data : parsed;
+  if (!payload?.menu || !Array.isArray(payload.menu.receitas) || !payload.menu.batchCooking) {
+    throw new Error('Arquivo JSON inválido: não contém um cardápio válido do app.');
+  }
+  const base = createInitialState();
+  return {
+    ...base,
+    ...payload,
+    controls: { ...base.controls, ...(payload.controls || {}) },
+    batchChecked: {
+      mise: payload?.batchChecked?.mise || {},
+      blocks: payload?.batchChecked?.blocks || {}
+    },
+    lockedIds: Array.isArray(payload.lockedIds) ? payload.lockedIds : [],
+    shoppingChecked: payload.shoppingChecked || {},
+    customShoppingItems: Array.isArray(payload.customShoppingItems)
+      ? payload.customShoppingItems
+      : []
+  };
+}

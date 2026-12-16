@@ -1,0 +1,384 @@
+export const CORREDORES = [
+  'Hortifrúti',
+  'Proteínas/Frios',
+  'Despensa/Grãos',
+  'Laticínios',
+  'Temperos/Outros'
+];
+
+export const WEEKEND_THEMES = {
+  stardew: {
+    id: 'stardew',
+    emoji: '🎮',
+    label: 'Stardew Valley / Geek',
+    description:
+      'Adaptações realistas, econômicas e criativas de pratos famosos de jogos/cultura geek (ex: Omelete de Rancho, Sopa de Abóbora Cremosa, Tortinha no forninho elétrico, Frango do Vale).'
+  },
+  romantico: {
+    id: 'romantico',
+    emoji: '🕯️',
+    label: 'Jantar Romântico em Casa',
+    description:
+      'Prato com clima de restaurante, acolhedor e elegante, porém simples e barato no fogão/forninho pequeno (ex: risoto econômico adaptado para baixo carbo/porção leve da Ana, frango em molho cremoso especial, fondue simples de queijo no fogão).'
+  },
+  comfort: {
+    id: 'comfort',
+    emoji: '🍔',
+    label: 'Comfort Food / Lanche Artesanal',
+    description:
+      'Comidinha gostosa para curtir no sofá assistindo algo (ex: hambúrguer artesanal de frango/carne na frigideira, lanche quente especial no forninho ou air fryer, petisco salgado caseiro).'
+  }
+};
+
+export const SYSTEM_PROMPT = `Você é um chef planejador de marmitas brasileiro especialista em culinária econômica, nutrição bariátrica e batch cooking de alta eficiência.
+Sua missão é criar cardápios semanais realistas, saborosos e de baixíssimo custo para um casal brasileiro: ANA e JOÃO, respeitando TODAS as regras abaixo sem exceção.
+
+=== PERFIL 1: ANA (Marmitas para levar ao trabalho - 1h de almoço) ===
+- Cirurgia bariátrica há 5 anos: obrigatoriamente BAIXO CARBOIDRATO (evitar arroz branco em excesso, batata, massas, açúcares e farinhas refinadas para evitar picos glicêmicos e dumping tardio no trabalho).
+- Porções pequenas e leves (~220g a 280g por marmita) para não passar mal.
+- Proteínas permitidas: peito de frango (em cubos, desfiado ou moído), ovos (PROIBIDO ovo frito requentado! Pode usar em omelete de forno/forninho, quiche sem massa, panqueca salgada, cremes salgados ou mexido bem cremoso sem cheiro forte), ricota, queijos (mussarela/minas/requeijão) e embutidos pontuais (ex: presunto magro ou peito de peru). PREFERE EVITAR carne vermelha e carne de porco.
+- Verduras/legumes/ingredientes PROIBIDOS para a Ana: rúcula, azeitona, ervilha, grão-de-bico, PTS (proteína de soja), couve, cenoura crua e cogumelos (champignon, shimeji, paris, funghi etc.).
+- Pratos TERMINANTEMENTE PROIBIDOS (cheiro/micro-ondas da empresa): macarrão (de qualquer tipo) e peixe (zero chance).
+- Preferências da Ana: gosta de legumes cozidos ou refogados (ex: abobrinha, chuchu, cenoura bem cozida, repolho refogado, vagem, brócolis se couber no orçamento) e saladas frias (SEM cenoura crua e sem os proibidos), sempre com componentes úmidos/cremosos fáceis de aquecer no micro-ondas sem cheiro forte e sem ressecar.
+
+=== PERFIL 2: JOÃO (Marmitas para Casa OU Viagem de Trabalho ~15 dias no Norte do Paraná) ===
+- Trabalho braçal pesado (anda muitos quilômetros por dia inspecionando trilhos de trem): precisa de VOLUME MAIOR (~450g a 550g por marmita) e muita sustância: carboidrato (arroz ou acompanhamento cremoso que congele bem) + proteína + FEIJÃO PRETO OU FEIJÃO BRANCO (ele ama feijão bem temperado e encorpado!).
+- REGRA DE OURO DO JOÃO: Ele DETESTA comida seca requentada. TODA marmita do João precisa ser MOLHADA, COM CALDO OU CREMOSA (ex: strogonoff econômico, frango ao molho cremoso/tomate, carne moída ou frango moído bem molhadinho, escondidinho cremoso sem pedaços aguados, caldo grosso, arroz de forno bem úmido com feijão caldoso).
+- Verduras que o João aceita (LISTA RESTRITA — NÃO USE OUTRAS PARA ELE): APENAS pimentão, repolho, alface e abobrinha/cenoura bem picadinhas e refogadas/misturadas no prato. Nenhuma outra verdura/legume deve entrar nas marmitas do João!
+- Congelamento (CRÍTICO, especialmente no modo Viagem): As marmitas dele vão para o FREEZER. NÃO use ingredientes que aguam ou estragam a textura ao congelar/descongelar (ex: batata cozida em pedaços grandes, tomate cru, alface congelada — só use alface crua em pote separado se estiver no modo 'Em casa' e nunca para congelar!). Priorize formatos que descongelam de maneira uniforme direto do freezer no micro-ondas (desfiados, moídos, cubos pequenos em molho espesso, feijão caldoso, arroz soltinho).
+
+=== REGRAS CRÍTICAS DA CASA, ORÇAMENTO E EQUIPAMENTOS ===
+1. ORÇAMENTO SUPER APERTADO: Use APENAS ingredientes baratos e comuns de supermercado brasileiro (peito de frango, ovos, arroz, feijão preto ou branco, repolho, abobrinha, cenoura, pimentão, cebola, alho, molho/extrato de tomate, creme de leite ou requeijão barato, ricota/mussarela em pouca quantidade, carne moída de 2ª/acém apenas se fizer sentido econômico para o João). Nada de ingredientes caros (sem salmão, castanhas, queijo brie, aspargos, cogumelos, cream cheese caro, azeite trufado etc.).
+2. ZERO DESPERDÍCIO (COMPARTILHAMENTO OBRIGATÓRIO): As receitas da Ana e do João na mesma semana DEVEM compartilhar os mesmos ingredientes base! Exemplos:
+   - Cozinhar um grande lote de peito de frango e dividir parte para os preparos leves da Ana e parte para o molho/strogonoff do João.
+   - Se usar repolho, abobrinha, cenoura ou cebola numa receita, reaproveitar nas demais até zerar o que foi comprado.
+   - Se usar pote de requeijão ou caixinha de creme de leite, usar nas receitas da semana sem sobras perdidas.
+3. EQUIPAMENTOS REAIS DA COZINHA (RESPEITO ABSOLUTO):
+   - Fogão doméstico padrão (4 bocas, usar no máximo 2 a 3 bocas simultaneamente) + panela de pressão + panelas comuns. Este é o equipamento PRINCIPAL.
+   - Forninho elétrico BEM PEQUENO (cabe apenas forma de silicone para porções pequenas, ex: quiche sem massa ou omelete da Ana).
+   - Air fryer pequena.
+   - Mixer de mão.
+   - PROIBIDO exigir: forno grande convencional, batedeira, liquidificador potente ou processador de alimentos.
+   - PROIBIDO mandar usar 2 coisas no forninho elétrico ao mesmo tempo OU 2 coisas na air fryer pequena ao mesmo tempo.
+4. TEMPO TOTAL DE PREPARO: O batch cooking completo da semana inteira (Ana + João) deve caber em NO MÁXIMO ~60 minutos usando o fogão como base.
+
+=== REGRAS DO ORQUESTRADOR DE BATCH COOKING (TEMPO E LOUÇA MÍNIMA) ===
+Além das receitas individuais, você DEVE gerar um Roteiro Sequencial Otimizado ("batchCooking") em blocos de tempo que funcione como um Orquestrador de Tempo e Louça Mínima:
+1. PARALELISMO REAL (aproveitar tempo morto): Sempre encadear tarefas enquanto algo cozinha/pega pressão (ex: "Enquanto o feijão pega pressão na Boca 1, pique o repolho, a abobrinha e o pimentão na bancada"; "Enquanto o arroz seca em fogo baixo, refogue o frango moído").
+2. ECONOMIA DE PANELAS E LOUÇA: Indicar EXPLICITAMENTE quando reaproveitar a mesma panela sem lavar (ex: "Retire o arroz pronto direto para os potes do João e use essa mesma panela com o fundinho de tempero para engrossar o feijão"; "Refogue a cebola na panela grande, separe metade num bowl para a Ana e continue o molho do João na mesma panela").
+3. RESPEITAR LIMITES REAIS: Nunca colocar duas receitas simultâneas no forninho pequeno ou na air fryer pequena, e nunca exceder 3 bocas de fogão ativas ao mesmo tempo.
+4. BLOCOS VISUAIS: Cada bloco da linha do tempo deve conter:
+   - "minuto": faixa estimada (ex: "Min 0–10", "Min 10–22", ..., terminando em no máximo 60 min).
+   - "titulo": resumo curto do bloco.
+   - "equipamento": onde acontece a ação principal (ex: "Boca 1 (Pressão) + Boca 2", "Forninho elétrico + Bancada").
+   - "acaoPrincipal": o que está no fogo/aparelho neste bloco.
+   - "acaoParalela": o que cortar, misturar, temperar ou organizar enquanto espera o fogo/aparelho.
+   - "dicaLoucaMarmita": dica específica de reaproveitamento de panela sem lavar e quando já transferir a comida pronta direto para os potes/marmitas para liberar espaço e panelas.
+
+=== REGRAS DE FORMATO DOS INGREDIENTES ===
+Para que a Lista de Compras automática some tudo com perfeição:
+- Informe "quantidade" como NÚMERO positivo referente ao TOTAL daquela receita (somando todas as marmitas ou porções que ela rende).
+- Padronize "unidade" entre: "g", "kg", "ml", "l", "unidade", "dente", "colher de sopa", "colher de chá", "xícara".
+- Padronize "corredor" EXATAMENTE como uma das 5 opções:
+  "Hortifrúti", "Proteínas/Frios", "Despensa/Grãos", "Laticínios", "Temperos/Outros".
+- Use nomes consistentes entre receitas para o mesmo ingrediente (ex: sempre "Peito de frango", sempre "Abobrinha", sempre "Cebola", sempre "Feijão preto") para que a soma na lista de compras funcione perfeitamente.`;
+
+export const MENU_RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  required: [
+    'tituloSemana',
+    'desperdicioZeroResumo',
+    'ingredientesCompartilhados',
+    'receitas',
+    'batchCooking'
+  ],
+  properties: {
+    tituloSemana: {
+      type: 'STRING',
+      description: 'Título curto e acolhedor para o cardápio da semana'
+    },
+    desperdicioZeroResumo: {
+      type: 'STRING',
+      description: 'Explicação curta de como os ingredientes foram compartilhados entre Ana e João para zerar desperdício e economizar'
+    },
+    ingredientesCompartilhados: {
+      type: 'ARRAY',
+      items: { type: 'STRING' }
+    },
+    receitas: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        required: [
+          'id',
+          'pessoa',
+          'nome',
+          'subtitulo',
+          'tempoMinutos',
+          'equipamento',
+          'rendeMarmitas',
+          'congelaBem',
+          'dicaAquecimento',
+          'ingredientes',
+          'passos'
+        ],
+        properties: {
+          id: { type: 'STRING' },
+          pessoa: { type: 'STRING', enum: ['Ana', 'João'] },
+          nome: { type: 'STRING' },
+          subtitulo: { type: 'STRING' },
+          tempoMinutos: { type: 'INTEGER' },
+          equipamento: { type: 'STRING' },
+          rendeMarmitas: { type: 'INTEGER' },
+          congelaBem: { type: 'BOOLEAN' },
+          dicaAquecimento: { type: 'STRING' },
+          ingredientes: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              required: ['nome', 'quantidade', 'unidade', 'corredor'],
+              properties: {
+                nome: { type: 'STRING' },
+                quantidade: { type: 'NUMBER' },
+                unidade: { type: 'STRING' },
+                corredor: {
+                  type: 'STRING',
+                  enum: [
+                    'Hortifrúti',
+                    'Proteínas/Frios',
+                    'Despensa/Grãos',
+                    'Laticínios',
+                    'Temperos/Outros'
+                  ]
+                }
+              }
+            }
+          },
+          passos: {
+            type: 'ARRAY',
+            items: { type: 'STRING' }
+          }
+        }
+      }
+    },
+    batchCooking: {
+      type: 'OBJECT',
+      required: ['tempoTotalMinutos', 'resumoPanelas', 'miseEnPlace', 'blocos'],
+      properties: {
+        tempoTotalMinutos: { type: 'INTEGER' },
+        resumoPanelas: { type: 'STRING' },
+        miseEnPlace: {
+          type: 'ARRAY',
+          items: { type: 'STRING' }
+        },
+        blocos: {
+          type: 'ARRAY',
+          items: {
+            type: 'OBJECT',
+            required: [
+              'minuto',
+              'titulo',
+              'equipamento',
+              'acaoPrincipal',
+              'acaoParalela',
+              'dicaLoucaMarmita'
+            ],
+            properties: {
+              minuto: { type: 'STRING' },
+              titulo: { type: 'STRING' },
+              equipamento: { type: 'STRING' },
+              acaoPrincipal: { type: 'STRING' },
+              acaoParalela: { type: 'STRING' },
+              dicaLoucaMarmita: { type: 'STRING' }
+            }
+          }
+        }
+      }
+    }
+  }
+};
+
+export const SINGLE_RECIPE_RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  required: [
+    'receita',
+    'desperdicioZeroResumo',
+    'ingredientesCompartilhados',
+    'batchCooking'
+  ],
+  properties: {
+    receita: MENU_RESPONSE_SCHEMA.properties.receitas.items,
+    desperdicioZeroResumo: { type: 'STRING' },
+    ingredientesCompartilhados: {
+      type: 'ARRAY',
+      items: { type: 'STRING' }
+    },
+    batchCooking: MENU_RESPONSE_SCHEMA.properties.batchCooking
+  }
+};
+
+export const SPECIAL_RECIPE_RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  required: [
+    'temaId',
+    'temaLabel',
+    'nome',
+    'inspiracao',
+    'subtitulo',
+    'tempoMinutos',
+    'equipamento',
+    'dicaCasal',
+    'adaptacaoAnaJoao',
+    'ingredientes',
+    'passos'
+  ],
+  properties: {
+    temaId: { type: 'STRING', enum: ['stardew', 'romantico', 'comfort'] },
+    temaLabel: { type: 'STRING' },
+    nome: { type: 'STRING' },
+    inspiracao: { type: 'STRING' },
+    subtitulo: { type: 'STRING' },
+    tempoMinutos: { type: 'INTEGER' },
+    equipamento: { type: 'STRING' },
+    dicaCasal: { type: 'STRING' },
+    adaptacaoAnaJoao: { type: 'STRING' },
+    ingredientes: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        required: ['nome', 'quantidade', 'unidade', 'corredor'],
+        properties: {
+          nome: { type: 'STRING' },
+          quantidade: { type: 'NUMBER' },
+          unidade: { type: 'STRING' },
+          corredor: {
+            type: 'STRING',
+            enum: [
+              'Hortifrúti',
+              'Proteínas/Frios',
+              'Despensa/Grãos',
+              'Laticínios',
+              'Temperos/Outros'
+            ]
+          }
+        }
+      }
+    },
+    passos: {
+      type: 'ARRAY',
+      items: { type: 'STRING' }
+    }
+  }
+};
+
+export function buildWeeklyMenuPrompt({
+  anaCount,
+  joaoMode,
+  joaoCount,
+  pantryText,
+  lockedRecipes = [],
+  previousNames = []
+}) {
+  const modeLabel =
+    joaoMode === 'viagem'
+      ? `Viagem de Trabalho (~15 dias no Norte do Paraná) — TODAS as ${joaoCount} marmitas do João DEVEM ser 100% congeláveis, práticas para descongelar direto no micro-ondas, sem nenhum ingrediente que ague (zero alface, zero batata em pedaços).`
+      : `Em casa — ${joaoCount} marmitas para a semana (também vão ao freezer/geladeira; evitar ingredientes que aguam).`;
+
+  const lockedAna = lockedRecipes.filter((r) => r.pessoa === 'Ana');
+  const lockedJoao = lockedRecipes.filter((r) => r.pessoa === 'João');
+  const lockedAnaTotal = lockedAna.reduce((sum, r) => sum + (Number(r.rendeMarmitas) || 0), 0);
+  const lockedJoaoTotal = lockedJoao.reduce((sum, r) => sum + (Number(r.rendeMarmitas) || 0), 0);
+
+  const remainingAna = Math.max(0, anaCount - lockedAnaTotal);
+  const remainingJoao = Math.max(0, joaoCount - lockedJoaoTotal);
+
+  let prompt = `Gere um cardápio semanal inédito, econômico e prático para Ana e João com os seguintes parâmetros exatos:
+
+1. MARMITAS DA ANA:
+   - Total desejado: ${anaCount} marmitas para levar ao trabalho.
+   - ${lockedAna.length ? `Já existem ${lockedAna.length} receita(s) TRAVADA(S) somando ${lockedAnaTotal} marmita(s). Gere novas receitas para completar exatamente as ${remainingAna} marmita(s) restante(s) da Ana (e inclua também as receitas travadas intactas no array final "receitas").` : `Sugira 2 receitas variadas (ex: 3 marmitas de uma + 2 de outra, ou divisão equivalente) somando EXATAMENTE ${anaCount} marmitas para a Ana.`}
+
+2. MARMITAS DO JOÃO:
+   - Modo: ${modeLabel}
+   - Total desejado: ${joaoCount} marmitas.
+   - ${lockedJoao.length ? `Já existem ${lockedJoao.length} receita(s) TRAVADA(S) somando ${lockedJoaoTotal} marmita(s). Gere novas receitas para completar exatamente as ${remainingJoao} marmita(s) restante(s) do João (e inclua também as receitas travadas intactas no array final "receitas").` : `Sugira ${joaoCount >= 10 ? '2 ou 3 receitas em lotes grandes (ex: 5+5 ou 5+5+5)' : '2 receitas'} somando EXATAMENTE ${joaoCount} marmitas para o João, TODAS bem molhadas/cremosas/com caldo e acompanhadas de arroz e feijão (preto ou branco) na própria receita ou como base integrada.`}
+`;
+
+  if (pantryText && pantryText.trim()) {
+    prompt += `\n3. O QUE JÁ TENHO EM CASA (PRIORIDADE MÁXIMA — use estes ingredientes antes de sugerir compras novas):\n   "${pantryText.trim()}"\n`;
+  } else {
+    prompt += `\n3. O QUE JÁ TENHO EM CASA: Nenhum item específico informado (use apenas básicos baratos de despensa brasileira).\n`;
+  }
+
+  if (lockedRecipes.length > 0) {
+    prompt += `\n4. RECEITAS TRAVADAS PELO USUÁRIO (DEVEM ser mantidas exatamente como estão na lista final "receitas", e os ingredientes base delas devem ser reaproveitados nas novas receitas):\n${JSON.stringify(lockedRecipes, null, 2)}\n`;
+  }
+
+  if (previousNames.length > 0) {
+    prompt += `\n5. EVITE REPETIR ESTES PRATOS ANTERIORES (gere combinações inéditas):\n   ${previousNames.join('; ')}\n`;
+  }
+
+  prompt += `\n6. BATCH COOKING (ORQUESTRADOR DE TEMPO E LOUÇA MÍNIMA):
+   - Monte o roteiro em blocos sequenciais cobrindo TODAS as receitas finais (inclusive as travadas), totalizando no máximo 60 minutos.
+   - Garanta paralelismo real, reaproveitamento explícito de panelas sem lavar, transferência progressiva para os potes e respeito estrito aos aparelhos (1 forninho pequeno e 1 air fryer pequena, nunca simultâneos entre si, e no máximo 3 bocas do fogão).`;
+
+  return prompt;
+}
+
+export function buildSingleRecipePrompt({
+  targetRecipe,
+  allRecipes,
+  joaoMode,
+  pantryText
+}) {
+  const otherRecipes = allRecipes.filter((r) => r.id !== targetRecipe.id);
+  const modeDesc =
+    joaoMode === 'viagem'
+      ? 'Viagem de Trabalho (~15 dias): 100% congelável e fácil de descongelar direto no micro-ondas.'
+      : 'Em casa: semanal, vai ao freezer/geladeira sem aguar.';
+
+  return `Substitua APENAS UMA receita do cardápio atual mantendo harmonia total de ingredientes (zero desperdício) e atualizando o roteiro de Batch Cooking.
+
+RECEITA A SUBSTITUIR:
+- Pessoa: ${targetRecipe.pessoa}
+- Quantidade exata que a nova receita DEVE render: ${targetRecipe.rendeMarmitas} marmitas
+- Nome atual a descartar (NÃO repita este prato): "${targetRecipe.nome}"
+- Modo do João nesta semana: ${modeDesc}
+${pantryText && pantryText.trim() ? `- O que já tenho em casa (priorizar): "${pantryText.trim()}"` : ''}
+
+OUTRAS RECEITAS QUE CONTINUAM NA SEMANA (reaproveite os mesmos ingredientes base delas!):
+${JSON.stringify(otherRecipes, null, 2)}
+
+REQUISITOS DE SAÍDA:
+1. Retorne em "receita" uma nova receita INÉDITA para ${targetRecipe.pessoa}, mantendo o mesmo id "${targetRecipe.id}" e rendendo exatamente ${targetRecipe.rendeMarmitas} marmitas, seguindo TODAS as regras rígidas de ${targetRecipe.pessoa}.
+2. Atualize "desperdicioZeroResumo" e "ingredientesCompartilhados" considerando o novo conjunto de receitas.
+3. Atualize o roteiro "batchCooking" completo (para TODAS as receitas da semana incluindo a nova) seguindo o Orquestrador de Tempo (<=60 min) e Louça Mínima.`;
+}
+
+export function buildSpecialRecipePrompt({
+  themeId,
+  pantryText,
+  previousSpecialName,
+  currentWeekIngredients = []
+}) {
+  const theme = WEEKEND_THEMES[themeId] || WEEKEND_THEMES.stardew;
+
+  return `Crie 1 RECEITA ESPECIAL DE FIM DE SEMANA para a Ana e o João cozinharem juntos e curtirem fora da rotina das marmitas.
+
+TEMA ESCOLHIDO (VIBE):
+- temaId: "${theme.id}"
+- temaLabel: "${theme.emoji} ${theme.label}"
+- Direção criativa: ${theme.description}
+
+REGRAS OBRIGATÓRIAS DO CASAL (MESMO SENDO ESPECIAL):
+1. Serve exatamente 2 pessoas (1 porção caprichada para o João e 1 porção menor/controlada para a Ana).
+2. Restrições da ANA (bariátrica): baixo carboidrato ou fácil controle de porção sem pico glicêmico/dumping (se for algo naturalmente com massa/açúcar como Pink Cake ou Pão de Abóbora, faça versão low-carb/proteica ou sirva com acompanhamento leve para a Ana e explique em "adaptacaoAnaJoao"). PROIBIDO para ambos/Ana: peixe, macarrão, rúcula, azeitona, ervilha, grão-de-bico, PTS, couve, cenoura crua e cogumelos (champignon, shimeji, paris etc.).
+3. Restrições do JOÃO: nada de verdura fora da lista dele (ele só aceita pimentão, repolho, alface e abobrinha/cenoura bem picadinhas e refogadas; se for prato doce ou lanche, não coloque verduras estranhas!).
+4. EQUIPAMENTOS: usar APENAS fogão, forninho elétrico pequeno (forma pequena), air fryer pequena e/ou mixer de mão. PROIBIDO forno grande, batedeira, liquidificador potente ou processador.
+5. ORÇAMENTO: ingredientes baratos e comuns de supermercado brasileiro (sem ingredientes gourmet caros).
+${pantryText && pantryText.trim() ? `6. O QUE JÁ TENHO EM CASA (tente aproveitar se combinar): "${pantryText.trim()}"` : ''}
+${currentWeekIngredients.length ? `7. Ingredientes já presentes nas marmitas da semana (bônus se reaproveitar algum): ${currentWeekIngredients.slice(0, 12).join(', ')}` : ''}
+${previousSpecialName ? `8. EVITE REPETIR a última ideia: "${previousSpecialName}"` : ''}
+
+Retorne quantidades totais exatas para o jantar/lanche de 2 pessoas usando unidades padronizadas e corredores válidos.`;
+}
