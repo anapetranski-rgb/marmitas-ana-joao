@@ -1,6 +1,7 @@
 import {
   CORREDORES,
-  WEEKEND_THEMES
+  WEEKEND_THEMES,
+  pickRandomPopUniverse
 } from './prompts.js';
 import { DEFAULT_MENU, DEFAULT_SPECIAL_BY_THEME } from './defaultMenu.js';
 import {
@@ -405,10 +406,16 @@ async function handleGenerateSpecial() {
       .flatMap((r) => (r.ingredientes || []).map((i) => i.nome))
       .filter((v, idx, arr) => arr.indexOf(v) === idx);
 
+    const forcedUniverse =
+      chosenThemeId === 'stardew'
+        ? pickRandomPopUniverse(state.specialRecipe?.inspiracao)
+        : '';
+
     const special = await generateSpecialWeekendRecipe({
       apiKey: apiConfig.apiKey,
       model: apiConfig.model,
       themeId: chosenThemeId,
+      forcedUniverse,
       pantryText: state.controls.pantryText,
       previousSpecialName: state.specialRecipe?.nome,
       currentWeekIngredients

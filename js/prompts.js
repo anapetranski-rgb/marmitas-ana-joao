@@ -6,6 +6,45 @@ export const CORREDORES = [
   'Temperos/Outros'
 ];
 
+export const CULTURA_POP_UNIVERSOS = [
+  'Studio Ghibli (A Viagem de Chihiro, O Castelo Animado ou Ponyo)',
+  'Harry Potter',
+  'The Sims',
+  'Overcooked',
+  'Ratatouille',
+  'Os Simpsons',
+  'Naruto',
+  'Pokémon',
+  'O Senhor dos Anéis',
+  'Friends',
+  'Stardew Valley',
+  'The Legend of Zelda',
+  'Bob Esponja',
+  'Skyrim',
+  'Stranger Things',
+  'Hora de Aventura (Adventure Time)'
+];
+
+export function pickRandomPopUniverse(previousInspiracao = '') {
+  const prevNorm = String(previousInspiracao || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+  const candidates = CULTURA_POP_UNIVERSOS.filter((u) => {
+    if (!prevNorm) return true;
+    const uNorm = u
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+    const baseName = uNorm.split('(')[0].trim();
+    return !prevNorm.includes(baseName) && !uNorm.includes(prevNorm);
+  });
+
+  const pool = candidates.length > 0 ? candidates : CULTURA_POP_UNIVERSOS;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
 export const WEEKEND_THEMES = {
   stardew: {
     id: 'stardew',
@@ -361,11 +400,14 @@ REQUISITOS DE SAÍDA:
 
 export function buildSpecialRecipePrompt({
   themeId,
+  forcedUniverse = '',
   pantryText,
   previousSpecialName,
   currentWeekIngredients = []
 }) {
   const theme = WEEKEND_THEMES[themeId] || WEEKEND_THEMES.stardew;
+  const universeToUse =
+    theme.id === 'stardew' ? forcedUniverse || pickRandomPopUniverse() : '';
 
   return `Crie 1 RECEITA ESPECIAL DE FIM DE SEMANA para a Ana e o João cozinharem juntos e curtirem fora da rotina das marmitas.
 
@@ -373,7 +415,13 @@ TEMA ESCOLHIDO (VIBE):
 - temaId: "${theme.id}"
 - temaLabel: "${theme.emoji} ${theme.label}"
 - Direção criativa: ${theme.description}
-${theme.id === 'stardew' ? '- IMPORTANTE (VARIEDADE): Não repita sempre o mesmo universo! Alterne livremente entre Harry Potter, Studio Ghibli (A Viagem de Chihiro, O Castelo Animado, Ponyo), The Sims, Overcooked, Stardew Valley, animes e filmes/séries clássicos.\n' : ''}- Preencha "inspiracao" apenas com o nome direto da obra/universo (ex: "Harry Potter", "O Castelo Animado (Studio Ghibli)", "The Sims", "Noite de Cinema"), sem frases longas.
+${
+  theme.id === 'stardew'
+    ? `- ORDEM OBRIGATÓRIA DE UNIVERSO: Crie uma receita inspirada OBRIGATORIAMENTE em: "${universeToUse}".
+- PROIBIDO trocar o universo sorteado por outro (por exemplo, se não foi sorteado Stardew Valley, NÃO faça receita de Stardew Valley!).
+- Preencha "inspiracao" com o nome direto da obra sorteada (ex: "${universeToUse.split('(')[0].trim()}").`
+    : `- Preencha "inspiracao" apenas com o nome direto da obra/estilo (ex: "Bistrô Romântico" ou "Noite de Cinema"), sem frases longas.`
+}
 
 REGRAS OBRIGATÓRIAS DO CASAL (MESMO SENDO ESPECIAL):
 1. Serve exatamente 2 pessoas (1 porção caprichada para o João e 1 porção menor/controlada para a Ana).

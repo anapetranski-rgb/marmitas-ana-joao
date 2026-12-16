@@ -184,12 +184,14 @@ export async function generateSpecialWeekendRecipe({
   apiKey,
   model,
   themeId,
+  forcedUniverse,
   pantryText,
   previousSpecialName,
   currentWeekIngredients
 }) {
   const userPrompt = buildSpecialRecipePrompt({
     themeId,
+    forcedUniverse,
     pantryText,
     previousSpecialName,
     currentWeekIngredients
@@ -200,7 +202,7 @@ export async function generateSpecialWeekendRecipe({
     model,
     userPrompt,
     responseSchema: SPECIAL_RECIPE_RESPONSE_SCHEMA,
-    temperature: 0.9
+    temperature: 1.0
   });
 }
 
