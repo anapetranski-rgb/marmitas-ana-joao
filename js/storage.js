@@ -87,19 +87,28 @@ export function saveAppState(state) {
   }
 }
 
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+const LEGACY_MODELS = new Set(['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash']);
+
 export function loadApiConfig() {
   try {
     const raw = localStorage.getItem(KEYS.API);
     if (!raw) {
-      return { apiKey: '', model: 'gemini-2.5-flash' };
+      return { apiKey: '', model: DEFAULT_MODEL };
     }
     const parsed = JSON.parse(raw);
-    return {
+    const rawModel = typeof parsed.model === 'string' && parsed.model ? parsed.model : DEFAULT_MODEL;
+    const migratedModel = LEGACY_MODELS.has(rawModel) ? DEFAULT_MODEL : rawModel;
+    const config = {
       apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
-      model: typeof parsed.model === 'string' && parsed.model ? parsed.model : 'gemini-2.5-flash'
+      model: migratedModel
     };
+    if (migratedModel !== rawModel) {
+      saveApiConfig(config);
+    }
+    return config;
   } catch {
-    return { apiKey: '', model: 'gemini-2.5-flash' };
+    return { apiKey: '', model: DEFAULT_MODEL };
   }
 }
 
@@ -109,7 +118,7 @@ export function saveApiConfig(config) {
       KEYS.API,
       JSON.stringify({
         apiKey: (config.apiKey || '').trim(),
-        model: config.model || 'gemini-2.5-flash'
+        model: config.model || DEFAULT_MODEL
       })
     );
   } catch (err) {

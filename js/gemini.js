@@ -32,7 +32,7 @@ function parseGeminiJson(text) {
   }
 }
 
-async function callGemini({ apiKey, model = 'gemini-2.5-flash', userPrompt, responseSchema, temperature = 0.7 }) {
+async function callGemini({ apiKey, model = 'gemini-3.5-flash-lite', userPrompt, responseSchema, temperature = 0.7 }) {
   if (!apiKey || !apiKey.trim()) {
     throw new Error('Chave de API do Gemini não configurada. Adicione na aba Config (API).');
   }
@@ -204,7 +204,7 @@ export async function generateSpecialWeekendRecipe({
   });
 }
 
-export async function testGeminiConnection(apiKey, model = 'gemini-2.5-flash') {
+export async function testGeminiConnection(apiKey, model = 'gemini-3.5-flash-lite') {
   if (!apiKey || !apiKey.trim()) {
     throw new Error('Cole uma API Key antes de testar.');
   }

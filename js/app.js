@@ -1090,7 +1090,7 @@ function renderConfigTab() {
         <ol style="margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px;">
           <li>Acesse o <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color: var(--ana); font-weight: 700;">Google AI Studio (aistudio.google.com/apikey)</a> e entre com sua conta Google.</li>
           <li>Clique em <strong>Create API Key</strong> (plano gratuito sem cartão de crédito).</li>
-          <li>Copie a chave que começa com <code>AIza...</code> e cole abaixo.</li>
+          <li>Copie a chave gerada (começa com <code>AQ.</code> ou <code>AIza...</code>) e cole abaixo.</li>
         </ol>
       </div>
 
@@ -1101,7 +1101,7 @@ function renderConfigTab() {
             id="api-key-input"
             type="${ui.showApiKey ? 'text' : 'password'}"
             class="input"
-            placeholder="AIzaSy..."
+            placeholder="AQ.... ou AIza..."
             value="${escapeHtml(maskedValue)}"
             autocomplete="off"
           />
@@ -1114,9 +1114,9 @@ function renderConfigTab() {
       <div class="field-group">
         <label class="field-label" for="api-model-select">Modelo Gemini</label>
         <select id="api-model-select" class="select">
-          <option value="gemini-2.5-flash" ${apiConfig.model === 'gemini-2.5-flash' ? 'selected' : ''}>gemini-2.5-flash (Recomendado • gratuito e inteligente)</option>
-          <option value="gemini-2.5-flash-lite" ${apiConfig.model === 'gemini-2.5-flash-lite' ? 'selected' : ''}>gemini-2.5-flash-lite (Mais rápido / reserva de cota)</option>
-          <option value="gemini-2.0-flash" ${apiConfig.model === 'gemini-2.0-flash' ? 'selected' : ''}>gemini-2.0-flash (Alternativo)</option>
+          <option value="gemini-3.5-flash-lite" ${apiConfig.model === 'gemini-3.5-flash-lite' ? 'selected' : ''}>gemini-3.5-flash-lite (Recomendado • gratuito e atual)</option>
+          <option value="gemini-2.5-flash-lite" ${apiConfig.model === 'gemini-2.5-flash-lite' ? 'selected' : ''}>gemini-2.5-flash-lite (Alternativo • contas antigas)</option>
+          <option value="gemini-2.5-flash" ${apiConfig.model === 'gemini-2.5-flash' ? 'selected' : ''}>gemini-2.5-flash (Legado • contas antigas)</option>
         </select>
       </div>
 
@@ -1385,7 +1385,7 @@ function setupEvents() {
       const select = document.getElementById('api-model-select');
       apiConfig = {
         apiKey: (input?.value || '').trim(),
-        model: select?.value || 'gemini-2.5-flash'
+        model: select?.value || 'gemini-3.5-flash-lite'
       };
       saveApiConfig(apiConfig);
       ui.apiTestStatus = null;
@@ -1397,7 +1397,7 @@ function setupEvents() {
       const select = document.getElementById('api-model-select');
       apiConfig = {
         apiKey: (input?.value || '').trim(),
-        model: select?.value || 'gemini-2.5-flash'
+        model: select?.value || 'gemini-3.5-flash-lite'
       };
       saveApiConfig(apiConfig);
       ui.testingApi = true;
