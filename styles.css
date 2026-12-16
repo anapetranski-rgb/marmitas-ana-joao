@@ -1438,3 +1438,151 @@ button {
   background: var(--joao-bg);
   box-shadow: 0 4px 12px rgba(232, 179, 93, 0.16);
 }
+
+/* ===================================================
+   ORÇAMENTO & ESCOLHA DE MERCADO ÚNICO
+   =================================================== */
+.budget-summary-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 11px 13px;
+}
+
+.budget-summary-box.is-over {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+}
+
+.check-right-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.check-cost {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ana);
+  font-variant-numeric: tabular-nums;
+}
+
+.market-winner-card {
+  border: 2px solid var(--ana-border);
+  background: linear-gradient(135deg, var(--ana-bg) 0%, var(--bg-card) 72%);
+}
+
+.market-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.market-transport-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 680px) {
+  .market-transport-grid {
+    grid-template-columns: 1.5fr 1fr;
+  }
+}
+
+.market-search-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .market-search-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .market-search-row input {
+    grid-column: 1 / -1;
+  }
+}
+
+.markets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.market-item-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-soft);
+}
+
+@media (min-width: 720px) {
+  .market-item-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.market-item-main {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  flex: 1;
+}
+
+@media (min-width: 560px) {
+  .market-item-main {
+    grid-template-columns: 1fr 1.2fr;
+  }
+}
+
+.market-item-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.km-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.km-input-wrap input {
+  width: 72px;
+  text-align: center;
+}
+
+.input-compact {
+  padding: 7px 9px;
+  font-size: 0.85rem;
+  border-radius: 10px;
+}
+
+.market-add-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 680px) {
+  .market-add-form {
+    grid-template-columns: 1.3fr 0.75fr 1.2fr auto;
+  }
+}
+
+.promo-collapse {
+  border-top: 1px dashed var(--border);
+  padding-top: 10px;
+}

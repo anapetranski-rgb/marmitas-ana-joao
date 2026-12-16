@@ -23,13 +23,13 @@ export const DEFAULT_MENU = {
       congelaBem: true,
       dicaAquecimento: 'Micro-ondas por 1min30 a 2min com tampa entreaberta; fica bem úmido e sem cheiro forte.',
       ingredientes: [
-        { nome: 'Peito de frango', quantidade: 400, unidade: 'g', corredor: 'Proteínas/Frios' },
-        { nome: 'Abobrinha', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti' },
-        { nome: 'Repolho', quantidade: 200, unidade: 'g', corredor: 'Hortifrúti' },
-        { nome: 'Cebola', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti' },
-        { nome: 'Alho', quantidade: 2, unidade: 'dente', corredor: 'Hortifrúti' },
-        { nome: 'Requeijão cremoso', quantidade: 3, unidade: 'colher de sopa', corredor: 'Laticínios' },
-        { nome: 'Azeite ou óleo', quantidade: 1, unidade: 'colher de sopa', corredor: 'Temperos/Outros' }
+        { nome: 'Peito de frango', quantidade: 400, unidade: 'g', corredor: 'Proteínas/Frios', custoEstimadoBRL: 8.8 },
+        { nome: 'Abobrinha', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti', custoEstimadoBRL: 2.5 },
+        { nome: 'Repolho', quantidade: 200, unidade: 'g', corredor: 'Hortifrúti', custoEstimadoBRL: 1.4 },
+        { nome: 'Cebola', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti', custoEstimadoBRL: 1.0 },
+        { nome: 'Alho', quantidade: 2, unidade: 'dente', corredor: 'Hortifrúti', custoEstimadoBRL: 0.6 },
+        { nome: 'Requeijão cremoso', quantidade: 3, unidade: 'colher de sopa', corredor: 'Laticínios', custoEstimadoBRL: 3.6 },
+        { nome: 'Azeite ou óleo', quantidade: 1, unidade: 'colher de sopa', corredor: 'Temperos/Outros', custoEstimadoBRL: 0.4 }
       ],
       passos: [
         'Separe 400g do peito de frango já cozido e desfiado na pressão.',
@@ -49,12 +49,12 @@ export const DEFAULT_MENU = {
       congelaBem: true,
       dicaAquecimento: 'Micro-ondas por 1min15 tampado; textura macia e zero cheiro de ovo frito.',
       ingredientes: [
-        { nome: 'Peito de frango', quantidade: 250, unidade: 'g', corredor: 'Proteínas/Frios' },
-        { nome: 'Ovo', quantidade: 3, unidade: 'unidade', corredor: 'Proteínas/Frios' },
-        { nome: 'Ricota fresca', quantidade: 150, unidade: 'g', corredor: 'Laticínios' },
-        { nome: 'Abobrinha', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti' },
-        { nome: 'Requeijão cremoso', quantidade: 2, unidade: 'colher de sopa', corredor: 'Laticínios' },
-        { nome: 'Queijo mussarela ralado', quantidade: 40, unidade: 'g', corredor: 'Laticínios' }
+        { nome: 'Peito de frango', quantidade: 250, unidade: 'g', corredor: 'Proteínas/Frios', custoEstimadoBRL: 5.5 },
+        { nome: 'Ovo', quantidade: 3, unidade: 'unidade', corredor: 'Proteínas/Frios', custoEstimadoBRL: 2.7 },
+        { nome: 'Ricota fresca', quantidade: 150, unidade: 'g', corredor: 'Laticínios', custoEstimadoBRL: 5.5 },
+        { nome: 'Abobrinha', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti', custoEstimadoBRL: 2.5 },
+        { nome: 'Requeijão cremoso', quantidade: 2, unidade: 'colher de sopa', corredor: 'Laticínios', custoEstimadoBRL: 2.4 },
+        { nome: 'Queijo mussarela ralado', quantidade: 40, unidade: 'g', corredor: 'Laticínios', custoEstimadoBRL: 2.4 }
       ],
       passos: [
         'Em uma tigela, amasse a ricota com o garfo e misture os ovos, o requeijão, sal e orégano (pode usar o mixer de mão por 5 segundos se preferir mais liso).',
@@ -74,14 +74,14 @@ export const DEFAULT_MENU = {
       congelaBem: true,
       dicaAquecimento: 'Se estiver congelado, leve ao micro-ondas por 4–5 min (mexendo na metade) para o molho ficar uniforme.',
       ingredientes: [
-        { nome: 'Peito de frango', quantidade: 550, unidade: 'g', corredor: 'Proteínas/Frios' },
-        { nome: 'Arroz branco', quantidade: 300, unidade: 'g', corredor: 'Despensa/Grãos' },
-        { nome: 'Feijão preto', quantidade: 250, unidade: 'g', corredor: 'Despensa/Grãos' },
-        { nome: 'Extrato de tomate', quantidade: 4, unidade: 'colher de sopa', corredor: 'Despensa/Grãos' },
-        { nome: 'Creme de leite', quantidade: 200, unidade: 'g', corredor: 'Laticínios' },
-        { nome: 'Cebola', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti' },
-        { nome: 'Alho', quantidade: 3, unidade: 'dente', corredor: 'Hortifrúti' },
-        { nome: 'Azeite ou óleo', quantidade: 2, unidade: 'colher de sopa', corredor: 'Temperos/Outros' }
+        { nome: 'Peito de frango', quantidade: 550, unidade: 'g', corredor: 'Proteínas/Frios', custoEstimadoBRL: 12.1 },
+        { nome: 'Arroz branco', quantidade: 300, unidade: 'g', corredor: 'Despensa/Grãos', custoEstimadoBRL: 2.1 },
+        { nome: 'Feijão preto', quantidade: 250, unidade: 'g', corredor: 'Despensa/Grãos', custoEstimadoBRL: 2.3 },
+        { nome: 'Extrato de tomate', quantidade: 4, unidade: 'colher de sopa', corredor: 'Despensa/Grãos', custoEstimadoBRL: 2.2 },
+        { nome: 'Creme de leite', quantidade: 200, unidade: 'g', corredor: 'Laticínios', custoEstimadoBRL: 3.5 },
+        { nome: 'Cebola', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti', custoEstimadoBRL: 1.0 },
+        { nome: 'Alho', quantidade: 3, unidade: 'dente', corredor: 'Hortifrúti', custoEstimadoBRL: 0.9 },
+        { nome: 'Azeite ou óleo', quantidade: 2, unidade: 'colher de sopa', corredor: 'Temperos/Outros', custoEstimadoBRL: 0.7 }
       ],
       passos: [
         'Cozinhe o feijão preto na pressão e tempere com alho e cebola para ficar com caldo grosso (sem ralar demais).',
@@ -101,15 +101,15 @@ export const DEFAULT_MENU = {
       congelaBem: true,
       dicaAquecimento: 'Micro-ondas direto do freezer por 4–5 min com tampa solta; misture o caldo no arroz antes de comer.',
       ingredientes: [
-        { nome: 'Peito de frango', quantidade: 350, unidade: 'g', corredor: 'Proteínas/Frios' },
-        { nome: 'Arroz branco', quantidade: 200, unidade: 'g', corredor: 'Despensa/Grãos' },
-        { nome: 'Feijão preto', quantidade: 170, unidade: 'g', corredor: 'Despensa/Grãos' },
-        { nome: 'Pimentão verde', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti' },
-        { nome: 'Cenoura', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti' },
-        { nome: 'Repolho', quantidade: 150, unidade: 'g', corredor: 'Hortifrúti' },
-        { nome: 'Extrato de tomate', quantidade: 3, unidade: 'colher de sopa', corredor: 'Despensa/Grãos' },
-        { nome: 'Cebola', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti' },
-        { nome: 'Alho', quantidade: 2, unidade: 'dente', corredor: 'Hortifrúti' }
+        { nome: 'Peito de frango', quantidade: 350, unidade: 'g', corredor: 'Proteínas/Frios', custoEstimadoBRL: 7.7 },
+        { nome: 'Arroz branco', quantidade: 200, unidade: 'g', corredor: 'Despensa/Grãos', custoEstimadoBRL: 1.4 },
+        { nome: 'Feijão preto', quantidade: 170, unidade: 'g', corredor: 'Despensa/Grãos', custoEstimadoBRL: 1.6 },
+        { nome: 'Pimentão verde', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti', custoEstimadoBRL: 2.0 },
+        { nome: 'Cenoura', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti', custoEstimadoBRL: 1.2 },
+        { nome: 'Repolho', quantidade: 150, unidade: 'g', corredor: 'Hortifrúti', custoEstimadoBRL: 1.0 },
+        { nome: 'Extrato de tomate', quantidade: 3, unidade: 'colher de sopa', corredor: 'Despensa/Grãos', custoEstimadoBRL: 1.7 },
+        { nome: 'Cebola', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti', custoEstimadoBRL: 1.0 },
+        { nome: 'Alho', quantidade: 2, unidade: 'dente', corredor: 'Hortifrúti', custoEstimadoBRL: 0.6 }
       ],
       passos: [
         'Use o restante do peito de frango em cubinhos ou desfiado grosso.',
@@ -202,12 +202,12 @@ export const DEFAULT_SPECIAL_BY_THEME = {
     adaptacaoAnaJoao:
       'Para a Ana: porção média baixa em carboidrato (abóbora cabotiá tem menos carbo que batata e vai com frango desfiado para segurar a glicemia). Para o João: porção bem cheia com pão francês tostado ou torradinha para chuchar no caldo grosso!',
     ingredientes: [
-      { nome: 'Abóbora cabotiá em cubos', quantidade: 500, unidade: 'g', corredor: 'Hortifrúti' },
-      { nome: 'Peito de frango', quantidade: 250, unidade: 'g', corredor: 'Proteínas/Frios' },
-      { nome: 'Cebola', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti' },
-      { nome: 'Alho', quantidade: 2, unidade: 'dente', corredor: 'Hortifrúti' },
-      { nome: 'Creme de leite', quantidade: 100, unidade: 'g', corredor: 'Laticínios' },
-      { nome: 'Queijo mussarela ralado', quantidade: 60, unidade: 'g', corredor: 'Laticínios' }
+      { nome: 'Abóbora cabotiá em cubos', quantidade: 500, unidade: 'g', corredor: 'Hortifrúti', custoEstimadoBRL: 4.5 },
+      { nome: 'Peito de frango', quantidade: 250, unidade: 'g', corredor: 'Proteínas/Frios', custoEstimadoBRL: 5.5 },
+      { nome: 'Cebola', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti', custoEstimadoBRL: 1.0 },
+      { nome: 'Alho', quantidade: 2, unidade: 'dente', corredor: 'Hortifrúti', custoEstimadoBRL: 0.6 },
+      { nome: 'Creme de leite', quantidade: 100, unidade: 'g', corredor: 'Laticínios', custoEstimadoBRL: 2.0 },
+      { nome: 'Queijo mussarela ralado', quantidade: 60, unidade: 'g', corredor: 'Laticínios', custoEstimadoBRL: 3.4 }
     ],
     passos: [
       'Refogue cebola e alho na panela com um fio de óleo e adicione a abóbora cabotiá em cubos com água apenas até cobrir.',
@@ -228,12 +228,12 @@ export const DEFAULT_SPECIAL_BY_THEME = {
     adaptacaoAnaJoao:
       'Para a Ana: filé em iscas com bastante molho cremoso e abobrinha salteada (zero carbo simples). Para o João: o mesmo frango bem molhado servido com uma concha generosa sobre arroz quentinho!',
     ingredientes: [
-      { nome: 'Peito de frango', quantidade: 400, unidade: 'g', corredor: 'Proteínas/Frios' },
-      { nome: 'Abobrinha', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti' },
-      { nome: 'Limão', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti' },
-      { nome: 'Alho', quantidade: 2, unidade: 'dente', corredor: 'Hortifrúti' },
-      { nome: 'Requeijão cremoso', quantidade: 3, unidade: 'colher de sopa', corredor: 'Laticínios' },
-      { nome: 'Queijo mussarela ralado', quantidade: 50, unidade: 'g', corredor: 'Laticínios' }
+      { nome: 'Peito de frango', quantidade: 400, unidade: 'g', corredor: 'Proteínas/Frios', custoEstimadoBRL: 8.8 },
+      { nome: 'Abobrinha', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti', custoEstimadoBRL: 2.5 },
+      { nome: 'Limão', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti', custoEstimadoBRL: 0.8 },
+      { nome: 'Alho', quantidade: 2, unidade: 'dente', corredor: 'Hortifrúti', custoEstimadoBRL: 0.6 },
+      { nome: 'Requeijão cremoso', quantidade: 3, unidade: 'colher de sopa', corredor: 'Laticínios', custoEstimadoBRL: 3.6 },
+      { nome: 'Queijo mussarela ralado', quantidade: 50, unidade: 'g', corredor: 'Laticínios', custoEstimadoBRL: 2.8 }
     ],
     passos: [
       'Tempere o peito de frango em tiras com sal, pimenta-do-reino e metade do suco de limão.',
@@ -254,12 +254,12 @@ export const DEFAULT_SPECIAL_BY_THEME = {
     adaptacaoAnaJoao:
       'Para a Ana: servido sem pão (ou com 1/2 pão integral tostado) envolto em folhas de alface americana crocante com creme de queijo e tomate em fatia. Para o João: no pão de hambúrguer macio com alface, bastante creme de queijo quente e molho cremoso!',
     ingredientes: [
-      { nome: 'Peito de frango', quantidade: 350, unidade: 'g', corredor: 'Proteínas/Frios' },
-      { nome: 'Ovo', quantidade: 1, unidade: 'unidade', corredor: 'Proteínas/Frios' },
-      { nome: 'Queijo mussarela ralado', quantidade: 80, unidade: 'g', corredor: 'Laticínios' },
-      { nome: 'Requeijão cremoso', quantidade: 2, unidade: 'colher de sopa', corredor: 'Laticínios' },
-      { nome: 'Alface', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti' },
-      { nome: 'Pão de hambúrguer', quantidade: 2, unidade: 'unidade', corredor: 'Despensa/Grãos' }
+      { nome: 'Peito de frango', quantidade: 350, unidade: 'g', corredor: 'Proteínas/Frios', custoEstimadoBRL: 7.7 },
+      { nome: 'Ovo', quantidade: 1, unidade: 'unidade', corredor: 'Proteínas/Frios', custoEstimadoBRL: 0.9 },
+      { nome: 'Queijo mussarela ralado', quantidade: 80, unidade: 'g', corredor: 'Laticínios', custoEstimadoBRL: 4.5 },
+      { nome: 'Requeijão cremoso', quantidade: 2, unidade: 'colher de sopa', corredor: 'Laticínios', custoEstimadoBRL: 2.4 },
+      { nome: 'Alface', quantidade: 1, unidade: 'unidade', corredor: 'Hortifrúti', custoEstimadoBRL: 3.5 },
+      { nome: 'Pão de hambúrguer', quantidade: 2, unidade: 'unidade', corredor: 'Despensa/Grãos', custoEstimadoBRL: 3.2 }
     ],
     passos: [
       'Pique bem miudinho (ou pulse rápido com o mixer de mão aos poucos) o peito de frango com alho, sal, páprica e o ovo até dar liga; modele 2 hambúrgueres altos.',

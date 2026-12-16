@@ -118,6 +118,49 @@ function extractPantryTokens(pantryText) {
     .filter((s) => s.length >= 3);
 }
 
+export function formatBRL(value) {
+  const num = Number(value) || 0;
+  return num.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  });
+}
+
+function estimateFallbackItemCostBRL(nome, quantidade, unidade, corredor) {
+  const n = stripAccents(nome);
+  const qty = Math.max(0.1, Number(quantidade) || 1);
+  const u = stripAccents(unidade);
+
+  let kg = 0;
+  if (u === 'kg' || u === 'kilo') kg = qty;
+  else if (u === 'g' || u === 'gr' || u === 'grama' || u === 'gramas') kg = qty / 1000;
+  else if (u === 'l' || u === 'litro') kg = qty;
+  else if (u === 'ml') kg = qty / 1000;
+
+  if (n.includes('frango')) return kg > 0 ? Math.max(1.5, kg * 22) : qty * 6;
+  if (n.includes('carne') || n.includes('acem') || n.includes('patinho') || n.includes('musculo')) {
+    return kg > 0 ? Math.max(2.5, kg * 34) : qty * 8;
+  }
+  if (n.includes('ovo')) return qty * 0.9;
+  if (n.includes('ricota') || n.includes('mussarela') || n.includes('queijo')) {
+    return kg > 0 ? Math.max(1.8, kg * 48) : qty * 4;
+  }
+  if (n.includes('requeijao')) return kg > 0 ? kg * 38 : qty * 1.2;
+  if (n.includes('creme de leite')) return kg > 0 ? kg * 18 : qty * 3.5;
+  if (n.includes('arroz')) return kg > 0 ? Math.max(0.8, kg * 7) : qty * 3;
+  if (n.includes('feijao')) return kg > 0 ? Math.max(0.8, kg * 9) : qty * 3.5;
+  if (n.includes('extrato') || n.includes('molho de tomate')) return kg > 0 ? kg * 14 : qty * 0.6;
+  if (n.includes('alho')) return u.includes('dente') ? qty * 0.3 : Math.max(0.8, kg * 28);
+  if (n.includes('cebola') || n.includes('cenoura') || n.includes('abobrinha') || n.includes('repolho') || n.includes('pimentao')) {
+    return kg > 0 ? Math.max(0.8, kg * 7.5) : qty * 1.5;
+  }
+  if (corredor === 'Proteínas/Frios') return Math.max(2, kg > 0 ? kg * 24 : qty * 4);
+  if (corredor === 'Laticínios') return Math.max(1.5, kg > 0 ? kg * 30 : qty * 3);
+  if (corredor === 'Hortifrúti') return Math.max(0.8, kg > 0 ? kg * 8 : qty * 1.5);
+  if (corredor === 'Despensa/Grãos') return Math.max(1, kg > 0 ? kg * 10 : qty * 2.5);
+  return 1.5;
+}
+
 export function buildShoppingList({
   menu,
   specialRecipe,
@@ -145,15 +188,20 @@ export function buildShoppingList({
         corredor: corridor,
         buckets: new Map(),
         sources: new Set(),
+        custoEstimadoBRL: 0,
         isCustom: false
       });
     }
 
     const entry = itemsMap.get(key);
-    if (ing.nome.trim().length > entry.nome.length && !entry.nome.includes(',')) {
-      // mantém nome legível capitalizado
-    }
     entry.sources.add(sourceLabel);
+
+    const rawCost = Number(ing.custoEstimadoBRL);
+    const itemCost =
+      Number.isFinite(rawCost) && rawCost > 0
+        ? rawCost
+        : estimateFallbackItemCostBRL(ing.nome, validQty, ing.unidade, corridor);
+    entry.custoEstimadoBRL += itemCost;
 
     const existingBucket = entry.buckets.get(unitInfo.family);
     if (existingBucket) {
@@ -196,6 +244,7 @@ export function buildShoppingList({
       nome: entry.nome,
       corredor: entry.corredor,
       quantidadeTexto: parts.join(' + '),
+      custoEstimadoBRL: Math.round(entry.custoEstimadoBRL * 100) / 100,
       sources: Array.from(entry.sources),
       inPantryHint,
       isCustom: false
@@ -204,12 +253,19 @@ export function buildShoppingList({
 
   for (const custom of customItems) {
     if (!custom || !custom.nome) continue;
+    const corridor = normalizeCorridor(custom.corredor);
+    const rawCustomCost = Number(custom.custoEstimadoBRL);
+    const customCost =
+      Number.isFinite(rawCustomCost) && rawCustomCost >= 0
+        ? rawCustomCost
+        : estimateFallbackItemCostBRL(custom.nome, 1, custom.quantidadeTexto || 'unid', corridor);
     aggregated.push({
       key: `custom::${custom.id}`,
       customId: custom.id,
       nome: custom.nome.trim(),
-      corredor: normalizeCorridor(custom.corredor),
+      corredor,
       quantidadeTexto: (custom.quantidadeTexto || '').trim() || '1 unid.',
+      custoEstimadoBRL: Math.round(customCost * 100) / 100,
       sources: ['Item avulso'],
       inPantryHint: false,
       isCustom: true
@@ -225,6 +281,22 @@ export function buildShoppingList({
   });
 
   return aggregated;
+}
+
+export function calculateShoppingTotals(items, checkedMap = {}) {
+  let totalAllBRL = 0;
+  let totalPendingBRL = 0;
+  for (const item of items) {
+    const cost = Number(item.custoEstimadoBRL) || 0;
+    totalAllBRL += cost;
+    if (!checkedMap[item.key]) {
+      totalPendingBRL += cost;
+    }
+  }
+  return {
+    totalAllBRL: Math.round(totalAllBRL * 100) / 100,
+    totalPendingBRL: Math.round(totalPendingBRL * 100) / 100
+  };
 }
 
 export function groupByCorridor(items) {

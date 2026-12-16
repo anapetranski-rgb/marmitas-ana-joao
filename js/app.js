@@ -18,13 +18,24 @@ import {
   generateWeeklyMenu,
   regenerateSingleRecipe,
   generateSpecialWeekendRecipe,
+  chooseBestMarket,
   testGeminiConnection
 } from './gemini.js';
 import {
   buildShoppingList,
   groupByCorridor,
-  formatShoppingListForWhatsApp
+  formatShoppingListForWhatsApp,
+  formatBRL,
+  calculateShoppingTotals
 } from './shopping.js';
+import {
+  geocodeAddressOSM,
+  getDeviceLocation,
+  fetchNearbySupermarketsOSM,
+  computeMarketsWithFuel,
+  calculateFuelCostBRL,
+  chooseBestMarketOffline
+} from './markets.js';
 
 let state = loadAppState();
 let apiConfig = loadApiConfig();
@@ -35,6 +46,9 @@ const ui = {
   isGeneratingWeek: false,
   regeneratingRecipeId: null,
   isGeneratingSpecial: false,
+  isSearchingMarkets: false,
+  isChoosingMarket: false,
+  promosOpen: false,
   expandedRecipeIds: new Set(),
   expandedSpecial: false,
   miseOpen: true,
@@ -303,6 +317,7 @@ async function handleGenerateWeek() {
       joaoMode,
       joaoCount,
       pantryText: state.controls.pantryText,
+      weeklyBudget: state.controls.weeklyBudget,
       lockedRecipes,
       previousNames
     });
@@ -313,6 +328,9 @@ async function handleGenerateWeek() {
     state.lockedIds = state.lockedIds.filter((id) => newIds.has(id));
     state.shoppingChecked = {};
     state.batchChecked = { mise: {}, blocks: {} };
+    if (state.marketConfig) {
+      state.marketConfig.recommendation = null;
+    }
     ui.expandedRecipeIds.clear();
 
     commitState();
@@ -346,7 +364,8 @@ async function handleRegenerateSingle(recipeId) {
       targetRecipe: target,
       allRecipes: state.menu.receitas,
       joaoMode: state.controls.joaoMode,
-      pantryText: state.controls.pantryText
+      pantryText: state.controls.pantryText,
+      weeklyBudget: state.controls.weeklyBudget
     });
 
     state.menu.receitas = state.menu.receitas.map((r) =>
@@ -358,6 +377,9 @@ async function handleRegenerateSingle(recipeId) {
     state.isExampleMenu = false;
     state.lockedIds = state.lockedIds.filter((id) => id !== recipeId);
     state.batchChecked = { mise: {}, blocks: {} };
+    if (state.marketConfig) {
+      state.marketConfig.recommendation = null;
+    }
 
     commitState();
     showToast(`Receita "${res.receita.nome}" atualizada junto com o Batch Cooking!`, 'success');
@@ -430,6 +452,95 @@ async function handleGenerateSpecial() {
     showToast(err.message || 'Erro ao sortear ideia especial.', 'error');
   } finally {
     ui.isGeneratingSpecial = false;
+    renderActiveTab();
+  }
+}
+
+async function handleSearchMarkets(useGps = false) {
+  if (ui.isSearchingMarkets) return;
+  ui.isSearchingMarkets = true;
+  renderActiveTab();
+
+  try {
+    const coords = useGps
+      ? await getDeviceLocation()
+      : await geocodeAddressOSM(state.marketConfig.addressQuery);
+    const found = await fetchNearbySupermarketsOSM(coords.lat, coords.lon);
+
+    state.marketConfig.userCoords = coords;
+    if (found.length === 0) {
+      showToast('Nenhum supermercado encontrado nesse raio no OpenStreetMap. Você pode adicionar manualmente abaixo.', 'info');
+    } else {
+      state.marketConfig.markets = found;
+      state.marketConfig.recommendation = null;
+      showToast(`${found.length} mercado(s) encontrado(s) próximos!`, 'success');
+    }
+    commitState();
+  } catch (err) {
+    showToast(err.message || 'Erro ao buscar mercados próximos.', 'error');
+  } finally {
+    ui.isSearchingMarkets = false;
+    renderActiveTab();
+  }
+}
+
+async function handleChooseBestMarket() {
+  if (ui.isChoosingMarket) return;
+  const mc = state.marketConfig;
+  const items = getShoppingItems();
+  const pending = items.filter((it) => !state.shoppingChecked[it.key]);
+  const targetItems = pending.length > 0 ? pending : items;
+
+  if (targetItems.length === 0) {
+    showToast('Sua lista de compras está vazia.', 'info');
+    return;
+  }
+
+  const marketsWithFuel = computeMarketsWithFuel(mc.markets, mc.transport, mc.fuelPrice);
+  if (marketsWithFuel.length === 0) {
+    showToast('Busque mercados pelo endereço/localização ou adicione ao menos 1 mercado próximo primeiro.', 'error');
+    return;
+  }
+
+  const { totalPendingBRL, totalAllBRL } = calculateShoppingTotals(items, state.shoppingChecked);
+  const cartTotalBRL = pending.length > 0 ? totalPendingBRL : totalAllBRL;
+
+  if (!apiConfig.apiKey.trim()) {
+    mc.recommendation = chooseBestMarketOffline({
+      cartTotalBRL,
+      weeklyBudget: state.controls.weeklyBudget,
+      transport: mc.transport,
+      marketsWithFuel,
+      promotionsText: mc.promotionsText
+    });
+    commitState();
+    showToast('Melhor mercado estimado no modo offline! Adicione sua API Key para análise completa da IA.', 'info');
+    return;
+  }
+
+  ui.isChoosingMarket = true;
+  renderActiveTab();
+
+  try {
+    const rec = await chooseBestMarket({
+      apiKey: apiConfig.apiKey,
+      model: apiConfig.model,
+      items: targetItems,
+      cartTotalBRL,
+      weeklyBudget: state.controls.weeklyBudget,
+      transport: mc.transport,
+      fuelPrice: mc.fuelPrice,
+      marketsWithFuel,
+      promotionsText: mc.promotionsText
+    });
+
+    mc.recommendation = { ...rec, isOfflineEstimate: false };
+    commitState();
+    showToast(`Melhor mercado escolhido: ${rec.melhorMercado}!`, 'success');
+  } catch (err) {
+    showToast(err.message || 'Erro ao analisar melhor mercado.', 'error');
+  } finally {
+    ui.isChoosingMarket = false;
     renderActiveTab();
   }
 }
@@ -714,7 +825,7 @@ function renderSemanaTab() {
           </div>
         </div>
 
-        <div class="control-box" style="justify-content: space-between;">
+        <div class="control-box" style="justify-content: space-between; gap: 12px;">
           <div class="field-group">
             <label class="field-label" for="pantry-input">O que já tenho em casa? (opcional)</label>
             <textarea
@@ -723,6 +834,21 @@ function renderSemanaTab() {
               placeholder="Ex: metade de um repolho, 4 ovos, sobra de feijão preto cozido, 1 abobrinha..."
             >${escapeHtml(pantryText)}</textarea>
             <span class="control-hint">A IA prioriza estes ingredientes para zerar compras e desperdício.</span>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="budget-input">💰 Orçamento máximo da semana (R$) (opcional)</label>
+            <input
+              id="budget-input"
+              type="number"
+              min="10"
+              step="5"
+              inputmode="decimal"
+              class="input"
+              placeholder="Ex: 120 (em branco = sem limite)"
+              value="${escapeHtml(state.controls.weeklyBudget || '')}"
+            />
+            <span class="control-hint">A IA adapta receitas e ingredientes para caber dentro desse teto.</span>
           </div>
 
           <button
@@ -785,6 +911,15 @@ function renderComprasTab() {
   const pending = items.filter((it) => !state.shoppingChecked[it.key]);
   const done = items.filter((it) => state.shoppingChecked[it.key]);
   const groups = groupByCorridor(pending);
+  const { totalAllBRL, totalPendingBRL } = calculateShoppingTotals(items, state.shoppingChecked);
+
+  const weeklyBudget = Number(state.controls.weeklyBudget);
+  const hasBudget = Number.isFinite(weeklyBudget) && weeklyBudget > 0;
+  const overBudget = hasBudget && totalAllBRL > weeklyBudget;
+
+  const mc = state.marketConfig;
+  const marketsWithFuel = computeMarketsWithFuel(mc.markets, mc.transport, mc.fuelPrice);
+  const rec = mc.recommendation;
 
   const corridorIcons = {
     'Hortifrúti': '🥬',
@@ -800,6 +935,34 @@ function renderComprasTab() {
     state.specialRecipe;
 
   return `
+    ${
+      rec
+        ? `
+      <section class="card market-winner-card">
+        <div class="inline-flex-wrap" style="justify-content: space-between;">
+          <span class="pill pill-ana">🏆 Melhor Escolha da Semana</span>
+          <div class="inline-flex-wrap">
+            ${rec.isOfflineEstimate ? '<span class="pill">Estimativa offline</span>' : '<span class="pill pill-teal">IA • Carrinho completo</span>'}
+            <button type="button" class="btn btn-sm btn-ghost" data-action="clear-market-rec" aria-label="Fechar recomendação">✕</button>
+          </div>
+        </div>
+        <h2 style="margin: 8px 0 4px; font-size: 1.15rem;">${escapeHtml(rec.fraseDestaque)}</h2>
+        <p style="margin: 0 0 10px; font-size: 0.9rem; color: var(--text-soft);">${escapeHtml(rec.justificativa)}</p>
+        <div class="recipe-meta">
+          <span class="pill">🛒 Carrinho: ~${formatBRL(rec.totalCarrinhoEstimadoMercadoBRL)}</span>
+          <span class="pill pill-teal">${mc.transport === 'carro' ? `⛽ Gasolina: ${formatBRL(rec.custoGasolinaBRL)}` : '🚶‍♀️ A pé: R$ 0,00'}</span>
+          <span class="pill pill-joao">💰 Total estimado: ${formatBRL(rec.totalGeralBRL)}</span>
+          ${
+            hasBudget
+              ? `<span class="pill ${rec.totalGeralBRL <= weeklyBudget ? 'pill-ana' : 'pill-warn'}">${rec.totalGeralBRL <= weeklyBudget ? '✅ Cabe no teto' : '⚠️ Acima do teto'}</span>`
+              : ''
+          }
+        </div>
+      </section>
+    `
+        : ''
+    }
+
     <section class="card">
       <div class="inline-flex-wrap" style="justify-content: space-between; margin-bottom: 10px;">
         <div>
@@ -821,7 +984,30 @@ function renderComprasTab() {
         </div>
       </div>
 
-      <form class="custom-add-form" data-action="add-custom-item">
+      <div class="budget-summary-box ${overBudget ? 'is-over' : ''}">
+        <div class="inline-flex-wrap" style="justify-content: space-between;">
+          <div>
+            <strong style="font-size: 0.94rem;">💵 Estimativa da Lista: ~${formatBRL(totalAllBRL)}</strong>
+            ${done.length > 0 ? `<span class="control-hint"> (faltam ~${formatBRL(totalPendingBRL)})</span>` : ''}
+          </div>
+          ${
+            hasBudget
+              ? `<span class="pill ${overBudget ? 'pill-warn' : 'pill-ana'}">${
+                  overBudget
+                    ? `⚠️ Passou ${formatBRL(totalAllBRL - weeklyBudget)} do teto (${formatBRL(weeklyBudget)})`
+                    : `✅ Dentro do teto de ${formatBRL(weeklyBudget)}`
+                }</span>`
+              : '<span class="pill">Sem teto definido</span>'
+          }
+        </div>
+        ${
+          overBudget
+            ? '<p class="control-hint" style="margin: 6px 0 0; color: var(--danger);">Dica: gere um novo cardápio na aba Semana ou remova a receita especial do carrinho para voltar ao teto.</p>'
+            : ''
+        }
+      </div>
+
+      <form class="custom-add-form" data-action="add-custom-item" style="margin-top: 12px;">
         <input
           type="text"
           class="input"
@@ -840,6 +1026,168 @@ function renderComprasTab() {
         </select>
         <button type="submit" class="btn btn-ghost">+ Adicionar</button>
       </form>
+    </section>
+
+    <section class="card market-panel">
+      <div class="inline-flex-wrap" style="justify-content: space-between;">
+        <div>
+          <h3 style="margin: 0; font-size: 1.02rem;">🏪 Escolha de Mercado Único (Custo-Benefício)</h3>
+          <p class="control-hint" style="margin: 2px 0 0;">Avalia o carrinho inteiro + combustível de ida e volta.</p>
+        </div>
+        <span class="pill pill-teal">${marketsWithFuel.length} mercado${marketsWithFuel.length === 1 ? '' : 's'}</span>
+      </div>
+
+      <div class="market-transport-grid">
+        <div class="field-group">
+          <span class="field-label">Como vamos ao mercado?</span>
+          <div class="segmented" role="group" aria-label="Transporte para o mercado">
+            <button type="button" class="${mc.transport === 'carro' ? 'active' : ''}" data-action="market-transport" data-transport="carro">
+              🚗 Carro (10 km/l)
+            </button>
+            <button type="button" class="${mc.transport === 'ape' ? 'active' : ''}" data-action="market-transport" data-transport="ape">
+              🚶‍♀️ A pé / Volta do trabalho
+            </button>
+          </div>
+        </div>
+
+        ${
+          mc.transport === 'carro'
+            ? `
+          <div class="field-group">
+            <label class="field-label" for="fuel-price-input">⛽ Preço da gasolina (R$/L)</label>
+            <input
+              id="fuel-price-input"
+              type="number"
+              min="1"
+              step="0.05"
+              inputmode="decimal"
+              class="input"
+              value="${escapeHtml(mc.fuelPrice || '6.10')}"
+            />
+          </div>
+        `
+            : `
+          <div class="info-box" style="align-self: end;">
+            🚶‍♀️ Deslocamento sem custo de combustível (R$ 0,00).
+          </div>
+        `
+        }
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="market-address-input">📍 Buscar mercados próximos (OpenStreetMap)</label>
+        <div class="market-search-row">
+          <input
+            id="market-address-input"
+            type="text"
+            class="input"
+            placeholder="Ex: Centro, Londrina, PR ou seu bairro/CEP"
+            value="${escapeHtml(mc.addressQuery || '')}"
+          />
+          <button type="button" class="btn btn-ghost btn-sm" data-action="search-markets-address" ${ui.isSearchingMarkets ? 'disabled' : ''}>
+            ${ui.isSearchingMarkets ? '<span class="spinner"></span> Buscando...' : '🔍 Buscar'}
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" data-action="search-markets-gps" ${ui.isSearchingMarkets ? 'disabled' : ''}>
+            📍 GPS
+          </button>
+        </div>
+        ${mc.userCoords?.label ? `<span class="control-hint">Base: ${escapeHtml(mc.userCoords.label)}</span>` : ''}
+      </div>
+
+      ${
+        marketsWithFuel.length > 0
+          ? `
+        <div class="markets-list">
+          ${marketsWithFuel
+            .map(
+              (m, idx) => `
+            <div class="market-item-row">
+              <div class="market-item-main">
+                <input
+                  type="text"
+                  class="input input-compact"
+                  data-market-field="nome"
+                  data-idx="${idx}"
+                  value="${escapeHtml(m.nome)}"
+                  aria-label="Nome do mercado"
+                />
+                <input
+                  type="text"
+                  class="input input-compact"
+                  data-market-field="perfil"
+                  data-idx="${idx}"
+                  placeholder="Perfil (ex: Atacarejo, Bairro...)"
+                  value="${escapeHtml(m.perfil || '')}"
+                  aria-label="Perfil do mercado"
+                />
+              </div>
+              <div class="market-item-side">
+                <label class="km-input-wrap" title="Distância total ida e volta em km">
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.2"
+                    inputmode="decimal"
+                    class="input input-compact"
+                    data-market-field="distanciaIdaVoltaKm"
+                    data-idx="${idx}"
+                    value="${escapeHtml(m.distanciaIdaVoltaKm)}"
+                  />
+                  <span>km ida+volta</span>
+                </label>
+                <span class="pill ${mc.transport === 'carro' ? 'pill-joao' : 'pill-ana'}">
+                  ${mc.transport === 'carro' ? `⛽ ${formatBRL(m.custoGasolinaBRL)}` : 'R$ 0,00'}
+                </span>
+                <button type="button" class="btn btn-sm btn-danger" data-action="delete-market" data-idx="${idx}" aria-label="Remover mercado">✕</button>
+              </div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      `
+          : `
+        <div class="muted-box">
+          Busque pelo seu endereço/GPS acima ou adicione manualmente os mercados perto de vocês abaixo.
+        </div>
+      `
+      }
+
+      <form class="market-add-form" data-action="add-manual-market">
+        <input type="text" name="nome" class="input" placeholder="Adicionar mercado (ex: Atacadão, Muffato)" required />
+        <input type="number" name="km" min="0" step="0.5" inputmode="decimal" class="input" placeholder="km ida+volta (ex: 6)" required />
+        <input type="text" name="perfil" class="input" placeholder="Obs/perfil (opcional)" />
+        <button type="submit" class="btn btn-ghost btn-sm">+ Mercado</button>
+      </form>
+
+      <div class="promo-collapse">
+        <button type="button" class="btn btn-sm btn-ghost" data-action="toggle-promos">
+          ${ui.promosOpen ? '▲ Ocultar promoções pontuais' : '🏷️ Promoções pontuais (opcional)'}
+          ${mc.promotionsText && mc.promotionsText.trim() ? '<span class="pill pill-warn" style="margin-left: 4px;">Preenchido</span>' : ''}
+        </button>
+        ${
+          ui.promosOpen
+            ? `
+          <div class="field-group" style="margin-top: 8px;">
+            <textarea
+              id="promotions-input"
+              class="textarea"
+              placeholder="Opcional: anote ofertas pontuais desta semana (ex: Frango R$ 14,90/kg no Atacadão; Creme de leite R$ 2,69 no Mercado X). Deixe em branco se não houver."
+            >${escapeHtml(mc.promotionsText || '')}</textarea>
+          </div>
+        `
+            : ''
+        }
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-primary btn-full"
+        data-action="choose-best-market"
+        ${ui.isChoosingMarket ? 'disabled' : ''}
+      >
+        ${ui.isChoosingMarket ? '<span class="spinner"></span> Analisando carrinho + gasolina...' : '🧠 Escolher Melhor Mercado (Custo-Benefício)'}
+      </button>
     </section>
 
     ${
@@ -879,7 +1227,10 @@ function renderComprasTab() {
                 </div>
                 <div class="check-meta">${escapeHtml(item.sources.join(' • '))}</div>
               </div>
-              <span class="check-qty">${escapeHtml(item.quantidadeTexto)}</span>
+              <div class="check-right-meta">
+                <span class="check-qty">${escapeHtml(item.quantidadeTexto)}</span>
+                <span class="check-cost">~${formatBRL(item.custoEstimadoBRL)}</span>
+              </div>
               ${
                 item.isCustom
                   ? `<button type="button" class="btn btn-sm btn-danger" data-action="delete-custom" data-id="${escapeHtml(item.customId)}" aria-label="Remover item">✕</button>`
@@ -919,7 +1270,10 @@ function renderComprasTab() {
               <div class="check-title">${escapeHtml(item.nome)}</div>
               <div class="check-meta">${escapeHtml(item.corredor)}</div>
             </div>
-            <span class="check-qty">${escapeHtml(item.quantidadeTexto)}</span>
+            <div class="check-right-meta">
+              <span class="check-qty">${escapeHtml(item.quantidadeTexto)}</span>
+              <span class="check-cost">~${formatBRL(item.custoEstimadoBRL)}</span>
+            </div>
           </div>
         `
           )
@@ -1350,6 +1704,32 @@ function setupEvents() {
         ta.remove();
         showToast('Lista copiada para a área de transferência!', 'success');
       }
+    } else if (action === 'market-transport') {
+      const transport = target.dataset.transport;
+      if (transport === 'carro' || transport === 'ape') {
+        state.marketConfig.transport = transport;
+        state.marketConfig.recommendation = null;
+        commitState();
+      }
+    } else if (action === 'search-markets-address') {
+      await handleSearchMarkets(false);
+    } else if (action === 'search-markets-gps') {
+      await handleSearchMarkets(true);
+    } else if (action === 'delete-market') {
+      const idx = Number(target.dataset.idx);
+      if (Number.isInteger(idx)) {
+        state.marketConfig.markets.splice(idx, 1);
+        state.marketConfig.recommendation = null;
+        commitState();
+      }
+    } else if (action === 'toggle-promos') {
+      ui.promosOpen = !ui.promosOpen;
+      renderActiveTab();
+    } else if (action === 'choose-best-market') {
+      await handleChooseBestMarket();
+    } else if (action === 'clear-market-rec') {
+      state.marketConfig.recommendation = null;
+      commitState();
     }
 
     // Batch Cooking
@@ -1458,14 +1838,43 @@ function setupEvents() {
 
   // Inputs e checkboxes em tempo real
   document.addEventListener('input', (ev) => {
-    if (ev.target.id === 'pantry-input') {
-      state.controls.pantryText = ev.target.value;
+    const el = ev.target;
+    if (el.id === 'pantry-input') {
+      state.controls.pantryText = el.value;
       saveAppState(state);
+    } else if (el.id === 'budget-input') {
+      state.controls.weeklyBudget = el.value;
+      saveAppState(state);
+    } else if (el.id === 'fuel-price-input') {
+      state.marketConfig.fuelPrice = el.value;
+      saveAppState(state);
+    } else if (el.id === 'market-address-input') {
+      state.marketConfig.addressQuery = el.value;
+      saveAppState(state);
+    } else if (el.id === 'promotions-input') {
+      state.marketConfig.promotionsText = el.value;
+      saveAppState(state);
+    } else if (el.dataset.marketField) {
+      const idx = Number(el.dataset.idx);
+      const field = el.dataset.marketField;
+      const item = state.marketConfig.markets[idx];
+      if (item && ['nome', 'perfil', 'distanciaIdaVoltaKm'].includes(field)) {
+        item[field] =
+          field === 'distanciaIdaVoltaKm'
+            ? Math.max(0, Number(el.value) || 0)
+            : el.value;
+        saveAppState(state);
+      }
     }
   });
 
   document.addEventListener('change', async (ev) => {
     const target = ev.target;
+    if (target.id === 'fuel-price-input' || target.dataset.marketField === 'distanciaIdaVoltaKm') {
+      state.marketConfig.recommendation = null;
+      commitState();
+      return;
+    }
     if (target.dataset.action === 'toggle-special-shopping') {
       state.includeSpecialInShopping = target.checked;
       commitState();
@@ -1492,6 +1901,26 @@ function setupEvents() {
   });
 
   document.addEventListener('submit', (ev) => {
+    const addMarketForm = ev.target.closest('form[data-action="add-manual-market"]');
+    if (addMarketForm) {
+      ev.preventDefault();
+      const fd = new FormData(addMarketForm);
+      const nome = String(fd.get('nome') || '').trim();
+      const km = Math.max(0, Number(fd.get('km')) || 0);
+      const perfil = String(fd.get('perfil') || '').trim() || 'Supermercado manual';
+      if (!nome) return;
+      state.marketConfig.markets.push({
+        id: `manual-${Date.now()}`,
+        nome,
+        distanciaIdaVoltaKm: km,
+        perfil
+      });
+      state.marketConfig.recommendation = null;
+      commitState();
+      showToast(`Mercado "${nome}" adicionado.`, 'success');
+      return;
+    }
+
     const form = ev.target.closest('form[data-action="add-custom-item"]');
     if (!form) return;
     ev.preventDefault();

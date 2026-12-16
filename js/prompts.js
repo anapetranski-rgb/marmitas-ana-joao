@@ -120,7 +120,8 @@ Para que a Lista de Compras automática some tudo com perfeição:
 - Padronize "unidade" entre: "g", "kg", "ml", "l", "unidade", "dente", "colher de sopa", "colher de chá", "xícara".
 - Padronize "corredor" EXATAMENTE como uma das 5 opções:
   "Hortifrúti", "Proteínas/Frios", "Despensa/Grãos", "Laticínios", "Temperos/Outros".
-- Use nomes consistentes entre receitas para o mesmo ingrediente (ex: sempre "Peito de frango", sempre "Abobrinha", sempre "Cebola", sempre "Feijão preto") para que a soma na lista de compras funcione perfeitamente.`;
+- Use nomes consistentes entre receitas para o mesmo ingrediente (ex: sempre "Peito de frango", sempre "Abobrinha", sempre "Cebola", sempre "Feijão preto") para que a soma na lista de compras funcione perfeitamente.
+- Informe também "custoEstimadoBRL" (número em reais, ex: 12.5) com uma estimativa realista de mercado brasileiro proporcional apenas à quantidade usada daquele ingrediente na receita (sem inflar nem subestimar).`;
 
 export const MENU_RESPONSE_SCHEMA = {
   type: 'OBJECT',
@@ -175,11 +176,15 @@ export const MENU_RESPONSE_SCHEMA = {
             type: 'ARRAY',
             items: {
               type: 'OBJECT',
-              required: ['nome', 'quantidade', 'unidade', 'corredor'],
+              required: ['nome', 'quantidade', 'unidade', 'corredor', 'custoEstimadoBRL'],
               properties: {
                 nome: { type: 'STRING' },
                 quantidade: { type: 'NUMBER' },
                 unidade: { type: 'STRING' },
+                custoEstimadoBRL: {
+                  type: 'NUMBER',
+                  description: 'Estimativa de custo proporcional em R$ para esta quantidade'
+                },
                 corredor: {
                   type: 'STRING',
                   enum: [
@@ -289,11 +294,15 @@ export const SPECIAL_RECIPE_RESPONSE_SCHEMA = {
       type: 'ARRAY',
       items: {
         type: 'OBJECT',
-        required: ['nome', 'quantidade', 'unidade', 'corredor'],
+        required: ['nome', 'quantidade', 'unidade', 'corredor', 'custoEstimadoBRL'],
         properties: {
           nome: { type: 'STRING' },
           quantidade: { type: 'NUMBER' },
           unidade: { type: 'STRING' },
+          custoEstimadoBRL: {
+            type: 'NUMBER',
+            description: 'Estimativa de custo proporcional em R$ para esta quantidade'
+          },
           corredor: {
             type: 'STRING',
             enum: [
@@ -319,6 +328,7 @@ export function buildWeeklyMenuPrompt({
   joaoMode,
   joaoCount,
   pantryText,
+  weeklyBudget,
   lockedRecipes = [],
   previousNames = []
 }) {
@@ -353,6 +363,13 @@ export function buildWeeklyMenuPrompt({
     prompt += `\n3. O QUE JÁ TENHO EM CASA: Nenhum item específico informado (use apenas básicos baratos de despensa brasileira).\n`;
   }
 
+  const parsedBudget = Number(weeklyBudget);
+  if (Number.isFinite(parsedBudget) && parsedBudget > 0) {
+    prompt += `\n3B. TETO DE GASTO / ORÇAMENTO MÁXIMO DA SEMANA: R$ ${parsedBudget.toFixed(2)}
+   - REGRA RÍGIDA DE ORÇAMENTO: A soma estimada ("custoEstimadoBRL") dos ingredientes a comprar NÃO PODE ultrapassar R$ ${parsedBudget.toFixed(2)}!
+   - Priorize ingredientes de ótimo rendimento e menor custo por quilo (ex: peito de frango/sobrecoxa desossada ou frango em lote, ovos, arroz, feijão, repolho, abobrinha, cenoura), evite cortes bovinos caros ou queijos em excesso que estourariam o teto, mantendo TODAS as restrições da Ana e do João.\n`;
+  }
+
   if (lockedRecipes.length > 0) {
     prompt += `\n4. RECEITAS TRAVADAS PELO USUÁRIO (DEVEM ser mantidas exatamente como estão na lista final "receitas", e os ingredientes base delas devem ser reaproveitados nas novas receitas):\n${JSON.stringify(lockedRecipes, null, 2)}\n`;
   }
@@ -372,13 +389,15 @@ export function buildSingleRecipePrompt({
   targetRecipe,
   allRecipes,
   joaoMode,
-  pantryText
+  pantryText,
+  weeklyBudget
 }) {
   const otherRecipes = allRecipes.filter((r) => r.id !== targetRecipe.id);
   const modeDesc =
     joaoMode === 'viagem'
       ? 'Viagem de Trabalho (~15 dias): 100% congelável e fácil de descongelar direto no micro-ondas.'
       : 'Em casa: semanal, vai ao freezer/geladeira sem aguar.';
+  const parsedBudget = Number(weeklyBudget);
 
   return `Substitua APENAS UMA receita do cardápio atual mantendo harmonia total de ingredientes (zero desperdício) e atualizando o roteiro de Batch Cooking.
 
@@ -388,6 +407,7 @@ RECEITA A SUBSTITUIR:
 - Nome atual a descartar (NÃO repita este prato): "${targetRecipe.nome}"
 - Modo do João nesta semana: ${modeDesc}
 ${pantryText && pantryText.trim() ? `- O que já tenho em casa (priorizar): "${pantryText.trim()}"` : ''}
+${Number.isFinite(parsedBudget) && parsedBudget > 0 ? `- TETO DE GASTO DA SEMANA: R$ ${parsedBudget.toFixed(2)} — escolha uma receita bem econômica para não estourar o orçamento total da semana.` : ''}
 
 OUTRAS RECEITAS QUE CONTINUAM NA SEMANA (reaproveite os mesmos ingredientes base delas!):
 ${JSON.stringify(otherRecipes, null, 2)}
@@ -434,4 +454,72 @@ ${currentWeekIngredients.length ? `7. Ingredientes já presentes nas marmitas da
 ${previousSpecialName ? `8. EVITE REPETIR a última ideia: "${previousSpecialName}"` : ''}
 
 Retorne quantidades totais exatas para o jantar/lanche de 2 pessoas usando unidades padronizadas e corredores válidos.`;
+}
+
+export const MARKET_CHOICE_RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  required: [
+    'melhorMercado',
+    'fraseDestaque',
+    'justificativa',
+    'totalCarrinhoEstimadoMercadoBRL',
+    'custoGasolinaBRL',
+    'totalGeralBRL',
+    'dentroDoTeto'
+  ],
+  properties: {
+    melhorMercado: { type: 'STRING' },
+    fraseDestaque: {
+      type: 'STRING',
+      description: 'Frase exatamente no estilo: "O melhor mercado para ir nessa semana é o [Nome], é o melhor custo-benefício"'
+    },
+    justificativa: {
+      type: 'STRING',
+      description: 'Justificativa curta e objetiva comparando o carrinho inteiro, o desconto da gasolina e promoções se houver'
+    },
+    totalCarrinhoEstimadoMercadoBRL: { type: 'NUMBER' },
+    custoGasolinaBRL: { type: 'NUMBER' },
+    totalGeralBRL: { type: 'NUMBER' },
+    dentroDoTeto: { type: 'BOOLEAN' }
+  }
+};
+
+export function buildMarketChoicePrompt({
+  items,
+  cartTotalBRL,
+  weeklyBudget,
+  transport,
+  fuelPrice,
+  marketsWithFuel,
+  promotionsText
+}) {
+  const parsedBudget = Number(weeklyBudget);
+  const hasBudget = Number.isFinite(parsedBudget) && parsedBudget > 0;
+
+  return `Você é um consultor de compras econômicas para um casal brasileiro (Ana e João).
+Sua tarefa é escolher APENAS UM ÚNICO supermercado da lista abaixo para fazer TODA a compra da semana em uma única ida, maximizando o custo-benefício real do CARRINHO INTEIRO.
+
+REGRAS CRÍTICAS DE DECISÃO:
+1. AVALIE O CARRINHO INTEIRO COMO CONJUNTO: Nunca escolha um mercado apenas por causa de 1 item barato em promoção se os demais itens ou a distância anularem a economia.
+2. DESCONTE O CUSTO DE DESLOCAMENTO:
+   - Transporte escolhido: ${transport === 'carro' ? `Carro (consumo 10 km/l, gasolina a R$ ${Number(fuelPrice || 0).toFixed(2)}/L)` : 'A pé / Volta do trabalho (custo de deslocamento R$ 0,00)'}.
+   - Compare (Total estimado da cesta inteira naquele mercado + Custo real de gasolina ida e volta daquele mercado).
+3. RESPEITE O TETO DA SEMANA: ${hasBudget ? `R$ ${parsedBudget.toFixed(2)} (indique dentroDoTeto=true se totalGeralBRL <= R$ ${parsedBudget.toFixed(2)}, senão false e aponte na justificativa).` : 'Sem teto numérico informado (considere dentroDoTeto=true se for a melhor opção econômica).'}
+4. ESCOLHA APENAS UM MERCADO: O campo "fraseDestaque" DEVE seguir exatamente o modelo:
+   "O melhor mercado para ir nessa semana é o [Nome exato do mercado], é o melhor custo-benefício"
+
+ITENS DO CARRINHO A COMPRAR (${items.length} itens • estimativa base total: R$ ${cartTotalBRL.toFixed(2)}):
+${items.map((it) => `- ${it.nome}: ${it.quantidadeTexto} (${it.corredor}) • ~R$ ${it.custoEstimadoBRL.toFixed(2)}`).join('\n')}
+
+MERCADOS CANDIDATOS (já com distância ida/volta e gasolina calculada):
+${marketsWithFuel
+  .map(
+    (m) =>
+      `- ${m.nome} | Ida e volta: ${m.distanciaIdaVoltaKm} km | Gasolina: R$ ${m.custoGasolinaBRL.toFixed(2)} | Perfil/obs: ${m.perfil || 'Supermercado padrão'}`
+  )
+  .join('\n')}
+
+${promotionsText && promotionsText.trim() ? `PROMOÇÕES PONTUAIS INFORMADAS PELO USUÁRIO (considere no peso do carrinho inteiro, sem cair em armadilha de um item só):\n"${promotionsText.trim()}"` : 'PROMOÇÕES PONTUAIS: Nenhuma informada.'}
+
+Retorne a decisão em JSON seguindo estritamente o schema.`;
 }

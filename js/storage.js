@@ -36,7 +36,17 @@ export function createInitialState() {
       joaoMode: 'casa', // 'casa' | 'viagem'
       joaoCasaCount: 5,
       joaoViagemCount: 15,
-      pantryText: ''
+      pantryText: '',
+      weeklyBudget: ''
+    },
+    marketConfig: {
+      transport: 'carro', // 'carro' | 'ape'
+      fuelPrice: '6.10',
+      addressQuery: '',
+      userCoords: null,
+      markets: [],
+      promotionsText: '',
+      recommendation: null
     },
     lockedIds: [],
     shoppingChecked: {},
@@ -63,6 +73,13 @@ export function loadAppState() {
       ...base,
       ...parsed,
       controls: { ...base.controls, ...(parsed.controls || {}) },
+      marketConfig: {
+        ...base.marketConfig,
+        ...(parsed.marketConfig || {}),
+        markets: Array.isArray(parsed?.marketConfig?.markets)
+          ? parsed.marketConfig.markets
+          : base.marketConfig.markets
+      },
       batchChecked: {
         mise: parsed?.batchChecked?.mise || {},
         blocks: parsed?.batchChecked?.blocks || {}
@@ -139,6 +156,7 @@ export function buildExportPayload(state) {
       specialTheme: state.specialTheme,
       includeSpecialInShopping: state.includeSpecialInShopping,
       controls: state.controls,
+      marketConfig: state.marketConfig,
       lockedIds: state.lockedIds,
       shoppingChecked: state.shoppingChecked,
       customShoppingItems: state.customShoppingItems,
@@ -158,6 +176,13 @@ export function parseImportPayload(jsonText) {
     ...base,
     ...payload,
     controls: { ...base.controls, ...(payload.controls || {}) },
+    marketConfig: {
+      ...base.marketConfig,
+      ...(payload.marketConfig || {}),
+      markets: Array.isArray(payload?.marketConfig?.markets)
+        ? payload.marketConfig.markets
+        : base.marketConfig.markets
+    },
     batchChecked: {
       mise: payload?.batchChecked?.mise || {},
       blocks: payload?.batchChecked?.blocks || {}

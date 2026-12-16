@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marmitas-ana-joao-v5';
+const CACHE_NAME = 'marmitas-ana-joao-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,8 @@ const ASSETS = [
   './js/prompts.js',
   './js/defaultMenu.js',
   './js/gemini.js',
-  './js/shopping.js'
+  './js/shopping.js',
+  './js/markets.js'
 ];
 
 self.addEventListener('install', (event) => {

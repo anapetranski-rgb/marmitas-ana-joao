@@ -3,9 +3,11 @@ import {
   MENU_RESPONSE_SCHEMA,
   SINGLE_RECIPE_RESPONSE_SCHEMA,
   SPECIAL_RECIPE_RESPONSE_SCHEMA,
+  MARKET_CHOICE_RESPONSE_SCHEMA,
   buildWeeklyMenuPrompt,
   buildSingleRecipePrompt,
-  buildSpecialRecipePrompt
+  buildSpecialRecipePrompt,
+  buildMarketChoicePrompt
 } from './prompts.js';
 
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -32,12 +34,39 @@ function parseGeminiJson(text) {
   }
 }
 
-async function callGemini({ apiKey, model = 'gemini-3.5-flash-lite', userPrompt, responseSchema, temperature = 0.7 }) {
+async function callGemini({
+  apiKey,
+  model = 'gemini-3.5-flash-lite',
+  userPrompt,
+  responseSchema,
+  temperature = 0.7,
+  useSystemInstruction = true
+}) {
   if (!apiKey || !apiKey.trim()) {
     throw new Error('Chave de API do Gemini não configurada. Adicione na aba Config (API).');
   }
 
   const endpoint = `${API_BASE}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+
+  const payloadBody = {
+    contents: [
+      {
+        role: 'user',
+        parts: [{ text: userPrompt }]
+      }
+    ],
+    generationConfig: {
+      temperature,
+      responseMimeType: 'application/json',
+      responseSchema
+    }
+  };
+
+  if (useSystemInstruction) {
+    payloadBody.systemInstruction = {
+      parts: [{ text: SYSTEM_PROMPT }]
+    };
+  }
 
   let response;
   try {
@@ -46,22 +75,7 @@ async function callGemini({ apiKey, model = 'gemini-3.5-flash-lite', userPrompt,
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: SYSTEM_PROMPT }]
-        },
-        contents: [
-          {
-            role: 'user',
-            parts: [{ text: userPrompt }]
-          }
-        ],
-        generationConfig: {
-          temperature,
-          responseMimeType: 'application/json',
-          responseSchema
-        }
-      })
+      body: JSON.stringify(payloadBody)
     });
   } catch {
     throw new Error('Falha de rede ao conectar com o Google Gemini. Verifique sua internet.');
@@ -108,6 +122,7 @@ export async function generateWeeklyMenu({
   joaoMode,
   joaoCount,
   pantryText,
+  weeklyBudget,
   lockedRecipes,
   previousNames
 }) {
@@ -116,6 +131,7 @@ export async function generateWeeklyMenu({
     joaoMode,
     joaoCount,
     pantryText,
+    weeklyBudget,
     lockedRecipes,
     previousNames
   });
@@ -152,13 +168,15 @@ export async function regenerateSingleRecipe({
   targetRecipe,
   allRecipes,
   joaoMode,
-  pantryText
+  pantryText,
+  weeklyBudget
 }) {
   const userPrompt = buildSingleRecipePrompt({
     targetRecipe,
     allRecipes,
     joaoMode,
-    pantryText
+    pantryText,
+    weeklyBudget
   });
 
   const result = await callGemini({
@@ -203,6 +221,37 @@ export async function generateSpecialWeekendRecipe({
     userPrompt,
     responseSchema: SPECIAL_RECIPE_RESPONSE_SCHEMA,
     temperature: 1.0
+  });
+}
+
+export async function chooseBestMarket({
+  apiKey,
+  model,
+  items,
+  cartTotalBRL,
+  weeklyBudget,
+  transport,
+  fuelPrice,
+  marketsWithFuel,
+  promotionsText
+}) {
+  const userPrompt = buildMarketChoicePrompt({
+    items,
+    cartTotalBRL,
+    weeklyBudget,
+    transport,
+    fuelPrice,
+    marketsWithFuel,
+    promotionsText
+  });
+
+  return callGemini({
+    apiKey,
+    model,
+    userPrompt,
+    responseSchema: MARKET_CHOICE_RESPONSE_SCHEMA,
+    temperature: 0.4,
+    useSystemInstruction: false
   });
 }
 
