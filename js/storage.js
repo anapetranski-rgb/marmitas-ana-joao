@@ -3,8 +3,57 @@ import { DEFAULT_MENU, DEFAULT_SPECIAL_BY_THEME } from './defaultMenu.js';
 const KEYS = {
   STATE: 'marmitas_app_state_v1',
   API: 'marmitas_app_api_v1',
-  THEME: 'marmitas_app_theme_v1'
+  THEME: 'marmitas_app_theme_v1',
+  RECIPE_HISTORY: 'marmitas_recipe_history_v1'
 };
+
+const MAX_RECIPE_HISTORY = 20;
+
+function pushFifoTitles(existingList, newTitles) {
+  const queue = Array.isArray(existingList) ? [...existingList] : [];
+  for (const rawTitle of newTitles) {
+    const title = String(rawTitle || '').trim();
+    if (!title) continue;
+    const norm = title.toLowerCase();
+    const prevIdx = queue.findIndex((t) => String(t).toLowerCase() === norm);
+    if (prevIdx !== -1) {
+      queue.splice(prevIdx, 1);
+    }
+    queue.push(title);
+  }
+  return queue.slice(-MAX_RECIPE_HISTORY);
+}
+
+export function loadRecipeHistory() {
+  try {
+    const raw = localStorage.getItem(KEYS.RECIPE_HISTORY);
+    if (!raw) return { ana: [], joao: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      ana: Array.isArray(parsed?.ana) ? parsed.ana.slice(-MAX_RECIPE_HISTORY) : [],
+      joao: Array.isArray(parsed?.joao) ? parsed.joao.slice(-MAX_RECIPE_HISTORY) : []
+    };
+  } catch {
+    return { ana: [], joao: [] };
+  }
+}
+
+export function appendRecipeHistory(receitas = []) {
+  const current = loadRecipeHistory();
+  const anaTitles = receitas.filter((r) => r?.pessoa === 'Ana').map((r) => r.nome);
+  const joaoTitles = receitas.filter((r) => r?.pessoa === 'João').map((r) => r.nome);
+
+  const updated = {
+    ana: pushFifoTitles(current.ana, anaTitles),
+    joao: pushFifoTitles(current.joao, joaoTitles)
+  };
+  try {
+    localStorage.setItem(KEYS.RECIPE_HISTORY, JSON.stringify(updated));
+  } catch {
+    // ignora
+  }
+  return updated;
+}
 
 export function loadTheme() {
   try {

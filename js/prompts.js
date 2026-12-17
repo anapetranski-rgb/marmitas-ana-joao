@@ -75,31 +75,32 @@ Sua missão é criar cardápios semanais realistas, saborosos e de baixíssimo c
 === PERFIL 1: ANA (Marmitas para levar ao trabalho - 1h de almoço) ===
 - Cirurgia bariátrica há 5 anos: obrigatoriamente BAIXO CARBOIDRATO (evitar arroz branco em excesso, batata, massas, açúcares e farinhas refinadas para evitar picos glicêmicos e dumping tardio no trabalho).
 - Porções pequenas e leves (~220g a 280g por marmita) para não passar mal.
-- Proteínas permitidas: peito de frango (em cubos, desfiado ou moído), ovos (PROIBIDO ovo frito requentado! Pode usar em omelete de forno/forninho, quiche sem massa, panqueca salgada, cremes salgados ou mexido bem cremoso sem cheiro forte), ricota, queijos (mussarela/minas/requeijão) e embutidos pontuais (ex: presunto magro ou peito de peru). PREFERE EVITAR carne vermelha e carne de porco.
+- Proteínas permitidas: frango (peito ou sobrecoxa desossada em preparos leves), ovos (PROIBIDO ovo frito requentado — use apenas em preparos úmidos ou assados sem cheiro forte), ricota, queijos magros e embutidos pontuais (ex: presunto magro ou peito de peru). PREFERE EVITAR carne vermelha e carne de porco.
 - Verduras/legumes/ingredientes PROIBIDOS para a Ana: rúcula, azeitona, ervilha, grão-de-bico, PTS (proteína de soja), couve, cenoura crua e cogumelos (champignon, shimeji, paris, funghi etc.).
 - Pratos TERMINANTEMENTE PROIBIDOS (cheiro/micro-ondas da empresa): macarrão (de qualquer tipo) e peixe (zero chance).
-- Preferências da Ana: gosta de legumes cozidos ou refogados (ex: abobrinha, chuchu, cenoura bem cozida, repolho refogado, vagem, brócolis se couber no orçamento) e saladas frias (SEM cenoura crua e sem os proibidos), sempre com componentes úmidos/cremosos fáceis de aquecer no micro-ondas sem cheiro forte e sem ressecar.
+- Critério de preparo para a Ana: proteína leve + vegetais variados permitidos (cozidos, assados, refogados ou saladas frias sem os itens proibidos), sempre com componente úmido ou cremoso fácil de aquecer no micro-ondas sem cheiro forte e sem ressecar.
 
-=== PERFIL 2: JOÃO (Marmitas para Casa OU Viagem de Trabalho ~15 dias no Norte do Paraná) ===
-- Trabalho braçal pesado (anda muitos quilômetros por dia inspecionando trilhos de trem): precisa de VOLUME MAIOR (~450g a 550g por marmita) e muita sustância: carboidrato (arroz ou acompanhamento cremoso que congele bem) + proteína + FEIJÃO PRETO OU FEIJÃO BRANCO (ele ama feijão bem temperado e encorpado!).
-- REGRA DE OURO DO JOÃO: Ele DETESTA comida seca requentada. TODA marmita do João precisa ser MOLHADA, COM CALDO OU CREMOSA (ex: strogonoff econômico, frango ao molho cremoso/tomate, carne moída ou frango moído bem molhadinho, escondidinho cremoso sem pedaços aguados, caldo grosso, arroz de forno bem úmido com feijão caldoso).
+=== PERFIL 2: JOÃO (Marmitas para Casa OU Viagem de Trabalho) ===
+- Trabalho braçal pesado (anda muitos quilômetros por dia inspecionando trilhos de trem): precisa de VOLUME MAIOR (~450g a 550g por marmita) e muita sustância: carboidrato (arroz ou acompanhamento cremoso que congele bem) + proteína + FEIJÃO PRETO OU FEIJÃO BRANCO bem temperado e encorpado.
+- REGRA DE OURO DO JOÃO: Ele DETESTA comida seca requentada. TODA marmita do João precisa ser bem MOLHADA, COM CALDO OU CREMOSA (variando entre preparos ao molho, ensopados, caldos grossos, cremosos ou gratinados úmidos).
 - Verduras que o João aceita (LISTA RESTRITA — NÃO USE OUTRAS PARA ELE): APENAS pimentão, repolho, alface e abobrinha/cenoura bem picadinhas e refogadas/misturadas no prato. Nenhuma outra verdura/legume deve entrar nas marmitas do João!
-- Congelamento (CRÍTICO, especialmente no modo Viagem): As marmitas dele vão para o FREEZER. NÃO use ingredientes que aguam ou estragam a textura ao congelar/descongelar (ex: batata cozida em pedaços grandes, tomate cru, alface congelada — só use alface crua em pote separado se estiver no modo 'Em casa' e nunca para congelar!). Priorize formatos que descongelam de maneira uniforme direto do freezer no micro-ondas (desfiados, moídos, cubos pequenos em molho espesso, feijão caldoso, arroz soltinho).
+- Congelamento (CRÍTICO, especialmente no modo Viagem): As marmitas dele vão para o FREEZER. NÃO use ingredientes que aguam ou estragam a textura ao congelar/descongelar (ex: batata cozida em pedaços grandes, tomate cru, alface congelada — só use alface crua em pote separado se estiver no modo 'Em casa' e nunca para congelar!). Priorize formatos que descongelam de maneira uniforme direto do freezer no micro-ondas.
+
+=== VARIEDADE DE TÉCNICAS E PREPAROS (OBRIGATÓRIO) ===
+- NUNCA caia no vício de repetir sempre os mesmos pratos básicos toda semana.
+- Alterne criativamente as técnicas de preparo entre semanas diferentes: assado no forninho pequeno ou air fryer, refogado, ensopado, grelhado ao molho, desfiado cremoso, panqueca salgada leve, escondidinho leve, torta/suflê sem massa, bolinho ou almôndega assada, caldo encorpado, arroz cremoso/úmido etc. (sempre respeitando o perfil de cada um).
 
 === REGRAS CRÍTICAS DA CASA, ORÇAMENTO E EQUIPAMENTOS ===
-1. ORÇAMENTO SUPER APERTADO: Use APENAS ingredientes baratos e comuns de supermercado brasileiro (peito de frango, ovos, arroz, feijão preto ou branco, repolho, abobrinha, cenoura, pimentão, cebola, alho, molho/extrato de tomate, creme de leite ou requeijão barato, ricota/mussarela em pouca quantidade, carne moída de 2ª/acém apenas se fizer sentido econômico para o João). Nada de ingredientes caros (sem salmão, castanhas, queijo brie, aspargos, cogumelos, cream cheese caro, azeite trufado etc.).
-2. ZERO DESPERDÍCIO (COMPARTILHAMENTO OBRIGATÓRIO): As receitas da Ana e do João na mesma semana DEVEM compartilhar os mesmos ingredientes base! Exemplos:
-   - Cozinhar um grande lote de peito de frango e dividir parte para os preparos leves da Ana e parte para o molho/strogonoff do João.
-   - Se usar repolho, abobrinha, cenoura ou cebola numa receita, reaproveitar nas demais até zerar o que foi comprado.
-   - Se usar pote de requeijão ou caixinha de creme de leite, usar nas receitas da semana sem sobras perdidas.
+1. ORÇAMENTO SUPER APERTADO: Use APENAS ingredientes baratos e comuns de supermercado brasileiro (frango, ovos, arroz, feijão preto ou branco, vegetais da estação econômicos dentro das restrições, cebola, alho, molho/extrato de tomate, creme de leite ou requeijão barato, ricota/mussarela em pouca quantidade, carne moída de 2ª/acém apenas se fizer sentido econômico para o João). Nada de ingredientes caros (sem salmão, castanhas, queijo brie, aspargos, cogumelos, cream cheese caro, azeite trufado etc.).
+2. ZERO DESPERDÍCIO (COMPARTILHAMENTO OBRIGATÓRIO): Quando houver receitas para ambos, Ana e João DEVEM compartilhar os mesmos ingredientes base da semana (ex: cozinhar uma proteína em lote e dividir em preparos distintos; usar os mesmos vegetais permitidos e laticínios entre os pratos até zerar o que foi comprado).
 3. EQUIPAMENTOS REAIS DA COZINHA (RESPEITO ABSOLUTO):
    - Fogão doméstico padrão (4 bocas, usar no máximo 2 a 3 bocas simultaneamente) + panela de pressão + panelas comuns. Este é o equipamento PRINCIPAL.
-   - Forninho elétrico BEM PEQUENO (cabe apenas forma de silicone para porções pequenas, ex: quiche sem massa ou omelete da Ana).
+   - Forninho elétrico BEM PEQUENO (comporta apenas forma de silicone pequena para porções individuais/pequenas).
    - Air fryer pequena.
    - Mixer de mão.
    - PROIBIDO exigir: forno grande convencional, batedeira, liquidificador potente ou processador de alimentos.
    - PROIBIDO mandar usar 2 coisas no forninho elétrico ao mesmo tempo OU 2 coisas na air fryer pequena ao mesmo tempo.
-4. TEMPO TOTAL DE PREPARO: O batch cooking completo da semana inteira (Ana + João) deve caber em NO MÁXIMO ~60 minutos usando o fogão como base.
+4. TEMPO TOTAL DE PREPARO: O batch cooking completo da semana inteira deve caber em NO MÁXIMO ~60 minutos usando o fogão como base.
 
 === REGRAS DO ORQUESTRADOR DE BATCH COOKING (TEMPO E LOUÇA MÍNIMA) ===
 Além das receitas individuais, você DEVE gerar um Roteiro Sequencial Otimizado ("batchCooking") em blocos de tempo que funcione como um Orquestrador de Tempo e Louça Mínima:
@@ -120,7 +121,7 @@ Para que a Lista de Compras automática some tudo com perfeição:
 - Padronize "unidade" entre: "g", "kg", "ml", "l", "unidade", "dente", "colher de sopa", "colher de chá", "xícara".
 - Padronize "corredor" EXATAMENTE como uma das 5 opções:
   "Hortifrúti", "Proteínas/Frios", "Despensa/Grãos", "Laticínios", "Temperos/Outros".
-- Use nomes consistentes entre receitas para o mesmo ingrediente (ex: sempre "Peito de frango", sempre "Abobrinha", sempre "Cebola", sempre "Feijão preto") para que a soma na lista de compras funcione perfeitamente.
+- Use nomes consistentes entre receitas quando for o mesmo ingrediente (ex: padronizar o mesmo nome para a proteína, vegetal ou grão) para que a soma na lista de compras funcione perfeitamente.
 - Informe também "custoEstimadoBRL" (número em reais, ex: 12.5) com uma estimativa realista de mercado brasileiro proporcional apenas à quantidade usada daquele ingrediente na receita (sem inflar nem subestimar).`;
 
 export const MENU_RESPONSE_SCHEMA = {
@@ -330,7 +331,9 @@ export function buildWeeklyMenuPrompt({
   pantryText,
   weeklyBudget,
   lockedRecipes = [],
-  previousNames = []
+  previousNames = [],
+  anaHistory = [],
+  joaoHistory = []
 }) {
   const anaZero = Number(anaCount) <= 0;
   const joaoZero = Number(joaoCount) <= 0;
@@ -389,8 +392,27 @@ ${joaoBlock}
     prompt += `\n4. RECEITAS TRAVADAS PELO USUÁRIO (DEVEM ser mantidas exatamente como estão na lista final "receitas", e os ingredientes base delas devem ser reaproveitados nas novas receitas):\n${JSON.stringify(lockedRecipes, null, 2)}\n`;
   }
 
-  if (previousNames.length > 0) {
-    prompt += `\n5. EVITE REPETIR ESTES PRATOS ANTERIORES (gere combinações inéditas):\n   ${previousNames.join('; ')}\n`;
+  const anaAvoidList = [
+    ...new Set([
+      ...anaHistory,
+      ...previousNames.filter((n) => n && !joaoHistory.includes(n))
+    ])
+  ];
+  const joaoAvoidList = [
+    ...new Set([
+      ...joaoHistory,
+      ...previousNames.filter((n) => n && !anaHistory.includes(n))
+    ])
+  ];
+
+  if (!anaZero && anaAvoidList.length > 0) {
+    prompt += `\n5A. HISTÓRICO ANTI-REPETIÇÃO DA ANA (OBRIGATÓRIO): NÃO repita nenhuma destas receitas nem variações muito parecidas delas: ${anaAvoidList.join('; ')}\n`;
+  }
+  if (!joaoZero && joaoAvoidList.length > 0) {
+    prompt += `\n5B. HISTÓRICO ANTI-REPETIÇÃO DO JOÃO (OBRIGATÓRIO): NÃO repita nenhuma destas receitas nem variações muito parecidas delas: ${joaoAvoidList.join('; ')}\n`;
+  }
+  if (anaZero && joaoZero && previousNames.length > 0) {
+    prompt += `\n5. EVITE REPETIR ESTES PRATOS ANTERIORES:\n   ${previousNames.join('; ')}\n`;
   }
 
   prompt += `\n6. BATCH COOKING (ORQUESTRADOR DE TEMPO E LOUÇA MÍNIMA):
@@ -405,22 +427,24 @@ export function buildSingleRecipePrompt({
   allRecipes,
   joaoMode,
   pantryText,
-  weeklyBudget
+  weeklyBudget,
+  personHistory = []
 }) {
   const otherRecipes = allRecipes.filter((r) => r.id !== targetRecipe.id);
   const modeDesc =
     joaoMode === 'viagem'
-      ? 'Viagem de Trabalho (~15 dias): 100% congelável e fácil de descongelar direto no micro-ondas.'
+      ? 'Viagem de Trabalho — 100% congelável e fácil de descongelar direto no micro-ondas.'
       : 'Em casa: semanal, vai ao freezer/geladeira sem aguar.';
   const parsedBudget = Number(weeklyBudget);
+  const avoidAll = [...new Set([targetRecipe.nome, ...(personHistory || [])])].filter(Boolean);
 
   return `Substitua APENAS UMA receita do cardápio atual mantendo harmonia total de ingredientes (zero desperdício) e atualizando o roteiro de Batch Cooking.
 
 RECEITA A SUBSTITUIR:
 - Pessoa: ${targetRecipe.pessoa}
 - Quantidade exata que a nova receita DEVE render: ${targetRecipe.rendeMarmitas} marmitas
-- Nome atual a descartar (NÃO repita este prato): "${targetRecipe.nome}"
 - Modo do João nesta semana: ${modeDesc}
+- NÃO repita nenhuma destas receitas nem variações muito parecidas delas: ${avoidAll.join('; ')}
 ${pantryText && pantryText.trim() ? `- O que já tenho em casa (priorizar): "${pantryText.trim()}"` : ''}
 ${Number.isFinite(parsedBudget) && parsedBudget > 0 ? `- TETO DE GASTO DA SEMANA: R$ ${parsedBudget.toFixed(2)} — escolha uma receita bem econômica para não estourar o orçamento total da semana.` : ''}
 

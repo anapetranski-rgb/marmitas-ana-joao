@@ -11,6 +11,8 @@ import {
   saveApiConfig,
   loadTheme,
   saveTheme,
+  loadRecipeHistory,
+  appendRecipeHistory,
   buildExportPayload,
   parseImportPayload
 } from './storage.js';
@@ -332,6 +334,7 @@ async function handleGenerateWeek() {
 
   try {
     const previousNames = (state.menu?.receitas || []).map((r) => r.nome);
+    const history = loadRecipeHistory();
     const generated = await generateWeeklyMenu({
       apiKey: apiConfig.apiKey,
       model: apiConfig.model,
@@ -341,7 +344,9 @@ async function handleGenerateWeek() {
       pantryText: state.controls.pantryText,
       weeklyBudget: state.controls.weeklyBudget,
       lockedRecipes,
-      previousNames
+      previousNames,
+      anaHistory: history.ana,
+      joaoHistory: history.joao
     });
 
     const newIds = new Set(generated.receitas.map((r) => r.id));
@@ -354,6 +359,10 @@ async function handleGenerateWeek() {
       state.marketConfig.recommendation = null;
     }
     ui.expandedRecipeIds.clear();
+
+    appendRecipeHistory(
+      generated.receitas.filter((r) => !state.lockedIds.includes(r.id))
+    );
 
     commitState();
     showToast('Cardápio semanal e roteiro de Batch Cooking gerados com sucesso!', 'success');
@@ -380,6 +389,8 @@ async function handleRegenerateSingle(recipeId) {
   renderActiveTab();
 
   try {
+    const history = loadRecipeHistory();
+    const personHistory = target.pessoa === 'Ana' ? history.ana : history.joao;
     const res = await regenerateSingleRecipe({
       apiKey: apiConfig.apiKey,
       model: apiConfig.model,
@@ -387,7 +398,8 @@ async function handleRegenerateSingle(recipeId) {
       allRecipes: state.menu.receitas,
       joaoMode: state.controls.joaoMode,
       pantryText: state.controls.pantryText,
-      weeklyBudget: state.controls.weeklyBudget
+      weeklyBudget: state.controls.weeklyBudget,
+      personHistory
     });
 
     state.menu.receitas = state.menu.receitas.map((r) =>
@@ -402,6 +414,8 @@ async function handleRegenerateSingle(recipeId) {
     if (state.marketConfig) {
       state.marketConfig.recommendation = null;
     }
+
+    appendRecipeHistory([res.receita]);
 
     commitState();
     showToast(`Receita "${res.receita.nome}" atualizada junto com o Batch Cooking!`, 'success');

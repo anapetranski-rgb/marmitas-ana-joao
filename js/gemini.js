@@ -124,7 +124,9 @@ export async function generateWeeklyMenu({
   pantryText,
   weeklyBudget,
   lockedRecipes,
-  previousNames
+  previousNames,
+  anaHistory,
+  joaoHistory
 }) {
   const userPrompt = buildWeeklyMenuPrompt({
     anaCount,
@@ -133,7 +135,9 @@ export async function generateWeeklyMenu({
     pantryText,
     weeklyBudget,
     lockedRecipes,
-    previousNames
+    previousNames,
+    anaHistory,
+    joaoHistory
   });
 
   const result = await callGemini({
@@ -141,7 +145,7 @@ export async function generateWeeklyMenu({
     model,
     userPrompt,
     responseSchema: MENU_RESPONSE_SCHEMA,
-    temperature: 0.75
+    temperature: 0.9
   });
 
   if (!Array.isArray(result.receitas) || !result.batchCooking?.blocos) {
@@ -175,14 +179,16 @@ export async function regenerateSingleRecipe({
   allRecipes,
   joaoMode,
   pantryText,
-  weeklyBudget
+  weeklyBudget,
+  personHistory
 }) {
   const userPrompt = buildSingleRecipePrompt({
     targetRecipe,
     allRecipes,
     joaoMode,
     pantryText,
-    weeklyBudget
+    weeklyBudget,
+    personHistory
   });
 
   const result = await callGemini({
@@ -190,7 +196,7 @@ export async function regenerateSingleRecipe({
     model,
     userPrompt,
     responseSchema: SINGLE_RECIPE_RESPONSE_SCHEMA,
-    temperature: 0.85
+    temperature: 0.9
   });
 
   if (!result.receita || !result.batchCooking?.blocos) {
