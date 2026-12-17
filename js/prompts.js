@@ -8,10 +8,11 @@ export const CORREDORES = [
 
 export const INGREDIENT_POOLS = {
   anaProteins: [
-    'Peito de frango',
-    'Sobrecoxa de frango desossada',
+    'Peito de frango em cubos ou tiras',
+    'Peito de frango desfiado',
+    'Peito de frango moído',
     'Ovos (preparo úmido/assado sem ovo frito)',
-    'Frango desfiado com ricota',
+    'Ricota e queijo com ovos ou peito de frango',
     'Peito de peru ou presunto magro com ovos e queijo'
   ],
   anaVeggies: [
@@ -240,7 +241,7 @@ Sua missão é criar cardápios semanais realistas, saborosos e de baixíssimo c
 === PERFIL 1: ANA (Marmitas para levar ao trabalho - 1h de almoço) ===
 - Cirurgia bariátrica há 5 anos: obrigatoriamente BAIXO CARBOIDRATO (evitar arroz branco em excesso, batata, massas, açúcares e farinhas refinadas para evitar picos glicêmicos e dumping tardio no trabalho).
 - Porções pequenas e leves (~220g a 280g por marmita) para não passar mal.
-- Proteínas permitidas: frango (peito ou sobrecoxa desossada em preparos leves), ovos (PROIBIDO ovo frito requentado — use apenas em preparos úmidos ou assados sem cheiro forte), ricota, queijos magros e embutidos pontuais (ex: presunto magro ou peito de peru). PREFERE EVITAR carne vermelha e carne de porco.
+- Proteínas permitidas para a Ana: EXCLUSIVAMENTE peito de frango (em cubos, tiras, desfiado ou moído — PROIBIDO sobrecoxa, coxa, asa ou qualquer outra parte do frango), ovos (PROIBIDO ovo frito requentado — use apenas em preparos úmidos ou assados sem cheiro forte), ricota, queijos magros e embutidos pontuais (ex: presunto magro ou peito de peru). PROIBIDO para a Ana: carne vermelha, carne de porco, peixe e outras partes do frango além do peito.
 - Verduras/legumes/ingredientes PROIBIDOS para a Ana: rúcula, azeitona, ervilha, grão-de-bico, PTS (proteína de soja), couve, cenoura crua e cogumelos (champignon, shimeji, paris, funghi etc.).
 - Pratos TERMINANTEMENTE PROIBIDOS (cheiro/micro-ondas da empresa): macarrão (de qualquer tipo) e peixe (zero chance).
 - Critério de preparo para a Ana: proteína leve + vegetais variados permitidos (cozidos, assados, refogados ou saladas frias sem os itens proibidos), sempre com componente úmido ou cremoso fácil de aquecer no micro-ondas sem cheiro forte e sem ressecar.
@@ -681,7 +682,7 @@ ${
 
 REGRAS OBRIGATÓRIAS DO CASAL (MESMO SENDO ESPECIAL):
 1. Serve exatamente 2 pessoas (1 porção caprichada para o João e 1 porção menor/controlada para a Ana).
-2. Restrições da ANA (bariátrica): baixo carboidrato ou fácil controle de porção sem pico glicêmico/dumping (se for algo naturalmente com massa/açúcar como Pink Cake ou Pão de Abóbora, faça versão low-carb/proteica ou sirva com acompanhamento leve para a Ana e explique em "adaptacaoAnaJoao"). PROIBIDO para ambos/Ana: peixe, macarrão, rúcula, azeitona, ervilha, grão-de-bico, PTS, couve, cenoura crua e cogumelos (champignon, shimeji, paris etc.).
+2. Restrições da ANA (bariátrica): baixo carboidrato ou fácil controle de porção sem pico glicêmico/dumping (se for algo naturalmente com massa/açúcar como Pink Cake ou Pão de Abóbora, faça versão low-carb/proteica ou sirva com acompanhamento leve para a Ana e explique em "adaptacaoAnaJoao"). PROIBIDO para a Ana: sobrecoxa/coxa/outras partes do frango (só peito de frango), carne vermelha, carne de porco, peixe, macarrão, rúcula, azeitona, ervilha, grão-de-bico, PTS, couve, cenoura crua e cogumelos (champignon, shimeji, paris etc.).
 3. Restrições do JOÃO: nada de verdura fora da lista dele (ele só aceita pimentão, repolho, alface e abobrinha/cenoura bem picadinhas e refogadas; se for prato doce ou lanche, não coloque verduras estranhas!).
 4. EQUIPAMENTOS: usar APENAS fogão, forninho elétrico pequeno (forma pequena), air fryer pequena e/ou mixer de mão. PROIBIDO forno grande, batedeira, liquidificador potente ou processador.
 5. ORÇAMENTO: ingredientes baratos e comuns de supermercado brasileiro (sem ingredientes gourmet caros).
