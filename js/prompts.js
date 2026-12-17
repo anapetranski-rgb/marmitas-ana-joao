@@ -6,6 +6,171 @@ export const CORREDORES = [
   'Temperos/Outros'
 ];
 
+export const INGREDIENT_POOLS = {
+  anaProteins: [
+    'Peito de frango',
+    'Sobrecoxa de frango desossada',
+    'Ovos (preparo úmido/assado sem ovo frito)',
+    'Frango desfiado com ricota',
+    'Peito de peru ou presunto magro com ovos e queijo'
+  ],
+  anaVeggies: [
+    'Chuchu',
+    'Berinjela',
+    'Brócolis',
+    'Couve-flor',
+    'Vagem',
+    'Tomate cozido no molho',
+    'Espinafre',
+    'Abóbora cabotiá',
+    'Beterraba cozida',
+    'Milho verde',
+    'Cenoura cozida/refogada',
+    'Abobrinha',
+    'Repolho'
+  ],
+  joaoProteins: [
+    'Frango (peito ou sobrecoxa desossada)',
+    'Carne moída de segunda (acém ou paleta)',
+    'Lombo ou pernil suíno',
+    'Linguiça calabresa ou toscana econômica',
+    'Atum ou sardinha em lata ao molho',
+    'Ovos cozidos/mexidos ao molho cremoso'
+  ],
+  joaoVeggies: [
+    'Pimentão',
+    'Cenoura bem picadinha e refogada',
+    'Repolho refogado',
+    'Abobrinha bem picadinha e refogada',
+    'Tomate batido no molho'
+  ],
+  joaoBasesCasa: [
+    'Arroz com feijão preto bem temperado',
+    'Arroz com feijão carioca ou branco caldoso',
+    'Macarrão bem molhado ao molho encorpado',
+    'Polenta mole/cremosa',
+    'Purê cremoso (batata ou mandioca)',
+    'Mandioca cozida cremosa no molho',
+    'Batata bem cozida envolvida em molho cremoso/escondidinho'
+  ],
+  joaoBasesViagem: [
+    'Arroz com feijão preto bem temperado',
+    'Arroz com feijão carioca ou branco caldoso',
+    'Macarrão bem molhado ao molho encorpado',
+    'Polenta mole/cremosa',
+    'Purê cremoso (tipo escondidinho, sem pedaços aguados)',
+    'Mandioca cremosa desmanchando no molho'
+  ]
+};
+
+function shuffleExcludingRecent(pool, recentText = '') {
+  const normRecent = String(recentText || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+  const fresh = [];
+  const repeated = [];
+  for (const item of pool) {
+    const keyword = item
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .split(/[\s(/,]+/)[0];
+    if (normRecent && keyword.length >= 3 && normRecent.includes(keyword)) {
+      repeated.push(item);
+    } else {
+      fresh.push(item);
+    }
+  }
+
+  const shuffle = (arr) => {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  };
+
+  return [...shuffle(fresh), ...shuffle(repeated)];
+}
+
+export function drawWeeklyIngredients({
+  anaSlots = 0,
+  joaoSlots = 0,
+  joaoMode = 'casa',
+  anaHistory = [],
+  joaoHistory = []
+}) {
+  const recentAna = (anaHistory || []).slice(-4).join(' ');
+  const recentJoao = (joaoHistory || []).slice(-4).join(' ');
+
+  const anaProts = shuffleExcludingRecent(INGREDIENT_POOLS.anaProteins, recentAna);
+  const anaVegs = shuffleExcludingRecent(INGREDIENT_POOLS.anaVeggies, recentAna);
+
+  const joaoProts = shuffleExcludingRecent(INGREDIENT_POOLS.joaoProteins, recentJoao);
+  const joaoVegs = shuffleExcludingRecent(INGREDIENT_POOLS.joaoVeggies, recentJoao);
+  const basesPool =
+    joaoMode === 'viagem'
+      ? INGREDIENT_POOLS.joaoBasesViagem
+      : INGREDIENT_POOLS.joaoBasesCasa;
+  const joaoBases = shuffleExcludingRecent(basesPool, recentJoao);
+
+  const anaDraws = [];
+  for (let i = 0; i < anaSlots; i++) {
+    const prot = anaProts[i % anaProts.length];
+    const v1 = anaVegs[(i * 2) % anaVegs.length];
+    const v2 = anaVegs[(i * 2 + 1) % anaVegs.length];
+    anaDraws.push({
+      proteina: prot,
+      legumes: v1 === v2 ? [v1] : [v1, v2]
+    });
+  }
+
+  const joaoDraws = [];
+  for (let i = 0; i < joaoSlots; i++) {
+    const prot = joaoProts[i % joaoProts.length];
+    const v1 = joaoVegs[(i * 2) % joaoVegs.length];
+    const v2 = joaoVegs[(i * 2 + 1) % joaoVegs.length];
+    const base = joaoBases[i % joaoBases.length];
+    joaoDraws.push({
+      proteina: prot,
+      legumes: v1 === v2 ? [v1] : [v1, v2],
+      base
+    });
+  }
+
+  return { anaDraws, joaoDraws };
+}
+
+export function drawSingleRecipeIngredients({
+  pessoa,
+  joaoMode = 'casa',
+  avoidText = ''
+}) {
+  if (pessoa === 'Ana') {
+    const prots = shuffleExcludingRecent(INGREDIENT_POOLS.anaProteins, avoidText);
+    const vegs = shuffleExcludingRecent(INGREDIENT_POOLS.anaVeggies, avoidText);
+    return {
+      proteina: prots[0],
+      legumes: [vegs[0], vegs[1]].filter(Boolean)
+    };
+  }
+  const prots = shuffleExcludingRecent(INGREDIENT_POOLS.joaoProteins, avoidText);
+  const vegs = shuffleExcludingRecent(INGREDIENT_POOLS.joaoVeggies, avoidText);
+  const basesPool =
+    joaoMode === 'viagem'
+      ? INGREDIENT_POOLS.joaoBasesViagem
+      : INGREDIENT_POOLS.joaoBasesCasa;
+  const bases = shuffleExcludingRecent(basesPool, avoidText);
+  return {
+    proteina: prots[0],
+    legumes: [vegs[0], vegs[1]].filter(Boolean),
+    base: bases[0]
+  };
+}
+
 export const CULTURA_POP_UNIVERSOS = [
   'Studio Ghibli (A Viagem de Chihiro, O Castelo Animado ou Ponyo)',
   'Harry Potter',
@@ -81,18 +246,19 @@ Sua missão é criar cardápios semanais realistas, saborosos e de baixíssimo c
 - Critério de preparo para a Ana: proteína leve + vegetais variados permitidos (cozidos, assados, refogados ou saladas frias sem os itens proibidos), sempre com componente úmido ou cremoso fácil de aquecer no micro-ondas sem cheiro forte e sem ressecar.
 
 === PERFIL 2: JOÃO (Marmitas para Casa OU Viagem de Trabalho) ===
-- Trabalho braçal pesado (anda muitos quilômetros por dia inspecionando trilhos de trem): precisa de VOLUME MAIOR (~450g a 550g por marmita) e muita sustância: carboidrato (arroz ou acompanhamento cremoso que congele bem) + proteína + FEIJÃO PRETO OU FEIJÃO BRANCO bem temperado e encorpado.
+- Trabalho braçal pesado (anda muitos quilômetros por dia inspecionando trilhos de trem): precisa de VOLUME MAIOR (~450g a 550g por marmita) e muita sustância: acompanhamento/carboidrato de sustância + proteína.
+- VARIEDADE DE BASE DO JOÃO: Alterne a base das marmitas dele entre arroz com feijão (preto, carioca ou branco), macarrão ao molho encorpado, polenta cremosa, purê cremoso, mandioca cozida no molho ou batata bem envolvida em molho/escondidinho — NUNCA repita sempre a mesma dupla!
 - REGRA DE OURO DO JOÃO: Ele DETESTA comida seca requentada. TODA marmita do João precisa ser bem MOLHADA, COM CALDO OU CREMOSA (variando entre preparos ao molho, ensopados, caldos grossos, cremosos ou gratinados úmidos).
-- Verduras que o João aceita (LISTA RESTRITA — NÃO USE OUTRAS PARA ELE): APENAS pimentão, repolho, alface e abobrinha/cenoura bem picadinhas e refogadas/misturadas no prato. Nenhuma outra verdura/legume deve entrar nas marmitas do João!
-- Congelamento (CRÍTICO, especialmente no modo Viagem): As marmitas dele vão para o FREEZER. NÃO use ingredientes que aguam ou estragam a textura ao congelar/descongelar (ex: batata cozida em pedaços grandes, tomate cru, alface congelada — só use alface crua em pote separado se estiver no modo 'Em casa' e nunca para congelar!). Priorize formatos que descongelam de maneira uniforme direto do freezer no micro-ondas.
+- Verduras que o João aceita (LISTA RESTRITA — NÃO USE OUTRAS PARA ELE): APENAS pimentão, repolho, alface e abobrinha/cenoura bem picadinhas e refogadas/misturadas no prato (além de tomate em molho). Nenhuma outra verdura/legume deve entrar nas marmitas do João!
+- Congelamento (CRÍTICO, especialmente no modo Viagem): As marmitas dele vão para o FREEZER. NÃO use ingredientes que aguam ou estragam a textura ao congelar/descongelar (ex: batata cozida em pedaços grandes fora de molho/purê, tomate cru, alface congelada — só use alface crua em pote separado se estiver no modo 'Em casa' e nunca para congelar!). Priorize formatos que descongelam de maneira uniforme direto do freezer no micro-ondas.
 
 === VARIEDADE DE TÉCNICAS E PREPAROS (OBRIGATÓRIO) ===
 - NUNCA caia no vício de repetir sempre os mesmos pratos básicos toda semana.
-- Alterne criativamente as técnicas de preparo entre semanas diferentes: assado no forninho pequeno ou air fryer, refogado, ensopado, grelhado ao molho, desfiado cremoso, panqueca salgada leve, escondidinho leve, torta/suflê sem massa, bolinho ou almôndega assada, caldo encorpado, arroz cremoso/úmido etc. (sempre respeitando o perfil de cada um).
+- Alterne criativamente as técnicas de preparo entre semanas diferentes: assado no forninho pequeno ou air fryer, refogado, ensopado, grelhado ao molho, desfiado cremoso, panqueca salgada leve, escondidinho leve, torta/suflê sem massa, bolinho ou almôndega assada, caldo encorpado, creme gratinado etc. (sempre respeitando o perfil de cada um).
 
 === REGRAS CRÍTICAS DA CASA, ORÇAMENTO E EQUIPAMENTOS ===
-1. ORÇAMENTO SUPER APERTADO: Use APENAS ingredientes baratos e comuns de supermercado brasileiro (frango, ovos, arroz, feijão preto ou branco, vegetais da estação econômicos dentro das restrições, cebola, alho, molho/extrato de tomate, creme de leite ou requeijão barato, ricota/mussarela em pouca quantidade, carne moída de 2ª/acém apenas se fizer sentido econômico para o João). Nada de ingredientes caros (sem salmão, castanhas, queijo brie, aspargos, cogumelos, cream cheese caro, azeite trufado etc.).
-2. ZERO DESPERDÍCIO (COMPARTILHAMENTO OBRIGATÓRIO): Quando houver receitas para ambos, Ana e João DEVEM compartilhar os mesmos ingredientes base da semana (ex: cozinhar uma proteína em lote e dividir em preparos distintos; usar os mesmos vegetais permitidos e laticínios entre os pratos até zerar o que foi comprado).
+1. ORÇAMENTO SUPER APERTADO: Use APENAS ingredientes baratos e comuns de supermercado brasileiro (frango, acém/carne moída de segunda, lombo/pernil suíno, calabresa/linguiça econômica, sardinha/atum em lata para o João, ovos, arroz, feijão, macarrão para o João, fubá/polenta, mandioca, batata, vegetais da estação econômicos dentro das restrições de cada um, cebola, alho, molho/extrato de tomate, creme de leite ou requeijão barato, ricota/mussarela em pouca quantidade). Nada de ingredientes caros (sem salmão, castanhas, queijo brie, aspargos, cogumelos, cream cheese caro, azeite trufado etc.).
+2. ZERO DESPERDÍCIO (COMPARTILHAMENTO OBRIGATÓRIO): Sempre que compatível, compartilhe temperos, molhos, vegetais permitidos e laticínios entre as receitas da semana para evitar sobras paradas na geladeira — mantendo a diversidade de proteínas e bases sorteadas.
 3. EQUIPAMENTOS REAIS DA COZINHA (RESPEITO ABSOLUTO):
    - Fogão doméstico padrão (4 bocas, usar no máximo 2 a 3 bocas simultaneamente) + panela de pressão + panelas comuns. Este é o equipamento PRINCIPAL.
    - Forninho elétrico BEM PEQUENO (comporta apenas forma de silicone pequena para porções individuais/pequenas).
@@ -104,8 +270,8 @@ Sua missão é criar cardápios semanais realistas, saborosos e de baixíssimo c
 
 === REGRAS DO ORQUESTRADOR DE BATCH COOKING (TEMPO E LOUÇA MÍNIMA) ===
 Além das receitas individuais, você DEVE gerar um Roteiro Sequencial Otimizado ("batchCooking") em blocos de tempo que funcione como um Orquestrador de Tempo e Louça Mínima:
-1. PARALELISMO REAL (aproveitar tempo morto): Sempre encadear tarefas enquanto algo cozinha/pega pressão (ex: "Enquanto o feijão pega pressão na Boca 1, pique o repolho, a abobrinha e o pimentão na bancada"; "Enquanto o arroz seca em fogo baixo, refogue o frango moído").
-2. ECONOMIA DE PANELAS E LOUÇA: Indicar EXPLICITAMENTE quando reaproveitar a mesma panela sem lavar (ex: "Retire o arroz pronto direto para os potes do João e use essa mesma panela com o fundinho de tempero para engrossar o feijão"; "Refogue a cebola na panela grande, separe metade num bowl para a Ana e continue o molho do João na mesma panela").
+1. PARALELISMO REAL (aproveitar tempo morto): Sempre encadear tarefas enquanto algo cozinha/pega pressão (ex: "Enquanto a proteína/base cozinha na Boca 1, pique os vegetais na bancada"; "Enquanto o acompanhamento finaliza em fogo baixo, prepare o molho ou assado").
+2. ECONOMIA DE PANELAS E LOUÇA: Indicar EXPLICITAMENTE quando reaproveitar a mesma panela sem lavar (ex: "Retire o acompanhamento pronto direto para os potes e use a mesma panela com o fundinho de tempero para o molho/caldo"; "Refogue a cebola na panela grande, separe parte num bowl e continue o outro preparo na mesma panela").
 3. RESPEITAR LIMITES REAIS: Nunca colocar duas receitas simultâneas no forninho pequeno ou na air fryer pequena, e nunca exceder 3 bocas de fogão ativas ao mesmo tempo.
 4. BLOCOS VISUAIS: Cada bloco da linha do tempo deve conter:
    - "minuto": faixa estimada (ex: "Min 0–10", "Min 10–22", ..., terminando em no máximo 60 min).
@@ -351,22 +517,34 @@ export function buildWeeklyMenuPrompt({
   const remainingAna = Math.max(0, anaCount - lockedAnaTotal);
   const remainingJoao = Math.max(0, joaoCount - lockedJoaoTotal);
 
+  const anaSlotsToDraw = remainingAna <= 0 ? 0 : remainingAna <= 2 ? 1 : 2;
+  const joaoSlotsToDraw =
+    remainingJoao <= 0 ? 0 : remainingJoao <= 3 ? 1 : remainingJoao >= 10 ? 3 : 2;
+
+  const { anaDraws, joaoDraws } = drawWeeklyIngredients({
+    anaSlots: anaSlotsToDraw,
+    joaoSlots: joaoSlotsToDraw,
+    joaoMode,
+    anaHistory,
+    joaoHistory
+  });
+
   const anaBlock = anaZero
     ? `1. MARMITAS DA ANA: 0 marmitas (DESATIVADA NESTA GERAÇÃO).
    - NÃO gere NENHUMA receita para a Ana no array "receitas".
    - NÃO inclua ingredientes extras da Ana na lista nem etapas exclusivas da Ana no Batch Cooking.`
     : `1. MARMITAS DA ANA:
    - Total desejado: ${anaCount} marmita(s) para levar ao trabalho.
-   - ${lockedAna.length ? `Já existem ${lockedAna.length} receita(s) TRAVADA(S) somando ${lockedAnaTotal} marmita(s). Gere novas receitas para completar exatamente as ${remainingAna} marmita(s) restante(s) da Ana (e inclua também as receitas travadas intactas no array final "receitas").` : `Sugira ${anaCount <= 3 ? '1 ou 2 receitas' : '2 ou mais receitas variadas'} somando EXATAMENTE ${anaCount} marmita(s) para a Ana.`}`;
+   - ${lockedAna.length ? `Já existem ${lockedAna.length} receita(s) TRAVADA(S) somando ${lockedAnaTotal} marmita(s). Gere ${anaSlotsToDraw} nova(s) receita(s) somando exatamente ${remainingAna} marmita(s) restante(s) da Ana (e inclua também as receitas travadas intactas no array final "receitas").` : `Gere ${anaSlotsToDraw} receita(s) com técnicas diferentes somando EXATAMENTE ${anaCount} marmita(s) para a Ana.`}`;
 
   const joaoBlock = joaoZero
     ? `2. MARMITAS DO JOÃO: 0 marmitas (DESATIVADA NESTA GERAÇÃO).
    - NÃO gere NENHUMA receita para o João no array "receitas".
-   - NÃO inclua arroz/feijão nem ingredientes exclusivos do João na lista nem etapas do João no Batch Cooking.`
+   - NÃO inclua acompanhamentos nem ingredientes exclusivos do João na lista nem etapas do João no Batch Cooking.`
     : `2. MARMITAS DO JOÃO:
    - Modo: ${modeLabel}
    - Total desejado: ${joaoCount} marmita(s).
-   - ${lockedJoao.length ? `Já existem ${lockedJoao.length} receita(s) TRAVADA(S) somando ${lockedJoaoTotal} marmita(s). Gere novas receitas para completar exatamente as ${remainingJoao} marmita(s) restante(s) do João (e inclua também as receitas travadas intactas no array final "receitas").` : `Sugira ${joaoCount <= 3 ? '1 receita' : joaoCount >= 10 ? '2 ou 3 receitas em lotes grandes' : '2 receitas'} somando EXATAMENTE ${joaoCount} marmita(s) para o João, TODAS bem molhadas/cremosas/com caldo e acompanhadas de arroz e feijão (preto ou branco) na própria receita ou como base integrada.`}`;
+   - ${lockedJoao.length ? `Já existem ${lockedJoao.length} receita(s) TRAVADA(S) somando ${lockedJoaoTotal} marmita(s). Gere ${joaoSlotsToDraw} nova(s) receita(s) somando exatamente ${remainingJoao} marmita(s) restante(s) do João (e inclua também as receitas travadas intactas no array final "receitas").` : `Gere ${joaoSlotsToDraw} receita(s) somando EXATAMENTE ${joaoCount} marmita(s) para o João, TODAS bem molhadas/cremosas/com caldo e usando os acompanhamentos base sorteados abaixo.`}`;
 
   let prompt = `Gere um cardápio inédito, econômico e prático seguindo EXATAMENTE as quantidades solicitadas:
 
@@ -374,6 +552,16 @@ ${anaBlock}
 
 ${joaoBlock}
 `;
+
+  if (anaDraws.length > 0 || joaoDraws.length > 0) {
+    prompt += `\n2B. SORTEIO OBRIGATÓRIO DE INGREDIENTES E BASES POR RECEITA (SIGA À RISCA PARA GARANTIR VARIEDADE REAL):\n`;
+    anaDraws.forEach((d, idx) => {
+      prompt += `   - Receita ${idx + 1} da Ana: Use obrigatoriamente a proteína "${d.proteina}" e os legumes/vegetais "${d.legumes.join(' + ')}" (técnica de preparo leve e úmida).\n`;
+    });
+    joaoDraws.forEach((d, idx) => {
+      prompt += `   - Receita ${idx + 1} do João: Use obrigatoriamente a proteína "${d.proteina}", os vegetais "${d.legumes.join(' + ')}" e o acompanhamento base "${d.base}" (bem molhado/cremoso).\n`;
+    });
+  }
 
   if (pantryText && pantryText.trim()) {
     prompt += `\n3. O QUE JÁ TENHO EM CASA (PRIORIDADE MÁXIMA — use estes ingredientes antes de sugerir compras novas):\n   "${pantryText.trim()}"\n`;
@@ -385,7 +573,7 @@ ${joaoBlock}
   if (Number.isFinite(parsedBudget) && parsedBudget > 0) {
     prompt += `\n3B. TETO DE GASTO / ORÇAMENTO MÁXIMO DA SEMANA: R$ ${parsedBudget.toFixed(2)}
    - REGRA RÍGIDA DE ORÇAMENTO: A soma estimada ("custoEstimadoBRL") dos ingredientes a comprar NÃO PODE ultrapassar R$ ${parsedBudget.toFixed(2)}!
-   - Priorize ingredientes de ótimo rendimento e menor custo por quilo (ex: peito de frango/sobrecoxa desossada ou frango em lote, ovos, arroz, feijão, repolho, abobrinha, cenoura), evite cortes bovinos caros ou queijos em excesso que estourariam o teto, mantendo TODAS as restrições da Ana e do João.\n`;
+   - Ajuste as quantidades e escolha preparos econômicos dentro dos ingredientes sorteados para caber no teto, mantendo TODAS as restrições da Ana e do João.\n`;
   }
 
   if (lockedRecipes.length > 0) {
@@ -437,13 +625,22 @@ export function buildSingleRecipePrompt({
       : 'Em casa: semanal, vai ao freezer/geladeira sem aguar.';
   const parsedBudget = Number(weeklyBudget);
   const avoidAll = [...new Set([targetRecipe.nome, ...(personHistory || [])])].filter(Boolean);
+  const singleDraw = drawSingleRecipeIngredients({
+    pessoa: targetRecipe.pessoa,
+    joaoMode,
+    avoidText: `${targetRecipe.nome} ${otherRecipes.map((r) => r.nome).join(' ')} ${avoidAll.slice(-3).join(' ')}`
+  });
 
-  return `Substitua APENAS UMA receita do cardápio atual mantendo harmonia total de ingredientes (zero desperdício) e atualizando o roteiro de Batch Cooking.
+  return `Substitua APENAS UMA receita do cardápio atual mantendo harmonia de orçamento e atualizando o roteiro de Batch Cooking.
 
 RECEITA A SUBSTITUIR:
 - Pessoa: ${targetRecipe.pessoa}
 - Quantidade exata que a nova receita DEVE render: ${targetRecipe.rendeMarmitas} marmitas
 - Modo do João nesta semana: ${modeDesc}
+- INGREDIENTES SORTEADOS OBRIGATÓRIOS PARA ESTA NOVA RECEITA:
+  • Proteína obrigatória: "${singleDraw.proteina}"
+  • Legumes/vegetais obrigatórios: "${singleDraw.legumes.join(' + ')}"
+  ${singleDraw.base ? `• Acompanhamento base obrigatório: "${singleDraw.base}"` : ''}
 - NÃO repita nenhuma destas receitas nem variações muito parecidas delas: ${avoidAll.join('; ')}
 ${pantryText && pantryText.trim() ? `- O que já tenho em casa (priorizar): "${pantryText.trim()}"` : ''}
 ${Number.isFinite(parsedBudget) && parsedBudget > 0 ? `- TETO DE GASTO DA SEMANA: R$ ${parsedBudget.toFixed(2)} — escolha uma receita bem econômica para não estourar o orçamento total da semana.` : ''}
